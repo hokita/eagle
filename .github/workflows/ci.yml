@@ -106,6 +106,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '26.15.0'
+
+      - name: Test the deployed SBOM helper
+        run: node --test '.github/scripts/*.test.mjs'
+
       - name: Install PyYAML (hash-pinned)
         run: |
           python3 -m venv "$RUNNER_TEMP/pins"
