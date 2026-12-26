@@ -36,6 +36,10 @@ jobs:
         working-directory: e2e
         run: npm ci
 
+      - name: Unused code (knip)
+        working-directory: e2e
+        run: npm run knip
+
       - name: Install Playwright browsers
         working-directory: e2e
         run: npx playwright install --with-deps chromium

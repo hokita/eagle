@@ -1,6 +1,6 @@
 import { Page, expect } from '@playwright/test'
 
-export const TEST_EMAIL = 'e2e-test@example.com'
+const TEST_EMAIL = 'e2e-test@example.com'
 
 export interface SentenceData {
   id: number
