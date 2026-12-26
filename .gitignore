@@ -13,3 +13,5 @@ api/cmd/seed/seed
 
 .superpowers
 .localcache/
+
+__pycache__/
