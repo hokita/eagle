@@ -3,6 +3,7 @@
 import { Sheet } from '@/components/ui/sheet'
 import { Segmented } from '@/components/ui/segmented'
 import { LEVELS, toggleLevel, type ExplainLanguage } from '@/lib/useSettings'
+import { SECTION_LABEL } from '@/components/ui/section-label'
 
 interface SettingsSheetProps {
   open: boolean
@@ -29,7 +30,7 @@ export default function SettingsSheet({
   return (
     <Sheet open={open} onClose={onClose} title="Settings">
       <div className="mb-6">
-        <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <div className={`mb-2 ${SECTION_LABEL}`}>
           Sentence levels
         </div>
         <div className="flex flex-wrap gap-2">
@@ -59,7 +60,7 @@ export default function SettingsSheet({
       </div>
 
       <div>
-        <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <div className={`mb-2 ${SECTION_LABEL}`}>
           AI language
         </div>
         <Segmented

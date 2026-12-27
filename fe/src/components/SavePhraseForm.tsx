@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { api, type SavedPhrase } from '@/lib/api'
+import { SECTION_LABEL } from '@/components/ui/section-label'
 
 interface Props {
   sentenceId: number
@@ -40,7 +41,7 @@ export default function SavePhraseForm({ sentenceId }: Props) {
   return (
     <Card>
       <CardContent className="space-y-3 p-5">
-        <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <div className={SECTION_LABEL}>
           Save a phrase
         </div>
         <form

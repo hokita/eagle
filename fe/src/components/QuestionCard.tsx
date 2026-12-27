@@ -31,7 +31,7 @@ export default function QuestionCard({
             aria-label="Listen"
             onClick={onSpeak}
             disabled={isSpeaking}
-            className="rounded-md border border-border p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
+            className="rounded-md border border-border p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-65"
           >
             <Volume2 className="h-4 w-4" />
           </button>

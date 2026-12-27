@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import type { AnswerHistory, FollowUpTurn } from '@/lib/api'
 import { diffWords, type DiffWord } from '@/lib/diffWords'
+import { SECTION_LABEL } from '@/components/ui/section-label'
 
 const explanationMarkdownComponents = {
   p: (props: React.ComponentPropsWithoutRef<'p'>) => (
@@ -42,7 +43,6 @@ interface ReviewPanelProps {
 
 const MAX_QUESTION_LENGTH = 500
 
-const LABEL = 'text-xs font-semibold uppercase tracking-wide text-muted-foreground'
 const PANEL = 'rounded-lg border border-border bg-muted p-3 text-sm'
 
 const ROW = 'rounded-md border py-1 pr-2 pl-7 -indent-5'
@@ -180,14 +180,14 @@ export default function ReviewPanel({
         <div className={PANEL}>
           {!correct && (
             <>
-              <div className={`${LABEL} mb-1`}>You wrote</div>
+              <div className={`${SECTION_LABEL} mb-1`}>You wrote</div>
               <p className={WRONG}>
                 <X className={ICON} aria-hidden="true" />
                 <DiffSentence words={diff.user} wordClassName={WRONG_WORD} />
               </p>
             </>
           )}
-          <div className={`${LABEL} mb-1 ${correct ? '' : 'mt-2'}`}>Correct</div>
+          <div className={`${SECTION_LABEL} mb-1 ${correct ? '' : 'mt-2'}`}>Correct</div>
           <p className={RIGHT}>
             <Check className={ICON} aria-hidden="true" />
             {correct ? (
@@ -200,7 +200,7 @@ export default function ReviewPanel({
 
         {!correct && (
           <div className={PANEL}>
-            <div className={LABEL}>Explanation</div>
+            <div className={SECTION_LABEL}>Explanation</div>
             {explainIdle && (
               <Button variant="outline" size="sm" onClick={onExplain}>
                 Explain
@@ -231,7 +231,7 @@ export default function ReviewPanel({
 
         {histories.length > 0 && (
           <div className={PANEL}>
-            <div className={LABEL}>Previous attempts ({histories.length})</div>
+            <div className={SECTION_LABEL}>Previous attempts ({histories.length})</div>
             <ul className="space-y-1.5">
               {historyDiffs.map(({ id, words }) => (
                 <li key={id} className={WRONG}>
