@@ -41,7 +41,7 @@ describe('AppHeader', () => {
   it('renders the user menu', () => {
     render(<AppHeader user={fakeUser} onOpenSettings={vi.fn()} />)
 
-    expect(screen.getByRole('img', { name: /jane/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Account menu' })).toHaveTextContent('J')
   })
 
   it('shows the discussion link by default', () => {

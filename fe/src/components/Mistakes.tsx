@@ -72,9 +72,9 @@ export default function Mistakes({ user }: Props) {
       if (cacheKey) {
         sessionStorage.setItem(cacheKey, result.insight)
       }
-    } catch (err) {
+    } catch {
       if (requestId !== insightRequestId.current) return
-      setInsightError(err instanceof Error ? err.message : 'Failed to load insight')
+      setInsightError("Couldn't load the insight. Try again.")
     } finally {
       if (requestId === insightRequestId.current) setInsightLoading(false)
     }
@@ -89,8 +89,8 @@ export default function Mistakes({ user }: Props) {
       if (result.mistakes.length > 0) {
         loadInsight(result.mistakes, loadStoredLanguage())
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load mistakes')
+    } catch {
+      setError("Couldn't load your mistakes. Try again.")
     } finally {
       setLoading(false)
     }

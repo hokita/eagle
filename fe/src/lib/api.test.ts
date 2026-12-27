@@ -9,6 +9,7 @@ vi.mock('./firebase', () => ({
 }))
 
 import { api } from './api'
+import { ApiError } from './apiError'
 
 const mockFetch = vi.fn()
 global.fetch = mockFetch
@@ -196,9 +197,11 @@ describe('api.getMistakesInsight', () => {
 })
 
 describe('api error handling', () => {
-  it('throws when the response is not ok', async () => {
+  it('throws an ApiError carrying the status when the response is not ok', async () => {
     mockResponse({}, 500)
-    await expect(api.getRandomSentence()).rejects.toThrow('API error: 500')
+    await expect(api.getRandomSentence()).rejects.toEqual(new ApiError(500))
+    mockResponse({}, 404)
+    await expect(api.getRandomSentence()).rejects.toHaveProperty('status', 404)
   })
 })
 

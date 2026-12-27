@@ -1,16 +1,24 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import { signOut } from 'firebase/auth'
 import type { User } from 'firebase/auth'
 import { auth } from '@/lib/firebase'
 
+export type MenuUser = Pick<User, 'displayName' | 'photoURL' | 'email'>
+
 interface Props {
-  user: User
+  user: MenuUser
+}
+
+function initialOf(user: MenuUser): string {
+  return (user.displayName || user.email || '').charAt(0).toUpperCase()
 }
 
 export default function UserMenu({ user }: Props) {
   const [open, setOpen] = useState(false)
+  const [photoFailed, setPhotoFailed] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -25,12 +33,28 @@ export default function UserMenu({ user }: Props) {
 
   return (
     <div ref={containerRef} className="relative shrink-0">
-      <img
-        src={user.photoURL ?? undefined}
-        alt={user.displayName ?? 'user'}
+      <button
+        type="button"
+        aria-label="Account menu"
+        aria-haspopup="menu"
+        aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className="w-8 h-8 shrink-0 rounded-full object-cover cursor-pointer"
-      />
+        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-border bg-background text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      >
+        {user.photoURL && !photoFailed ? (
+          <Image
+            src={user.photoURL}
+            alt=""
+            width={32}
+            height={32}
+            unoptimized
+            onError={() => setPhotoFailed(true)}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          initialOf(user)
+        )}
+      </button>
       {open && (
         <div
           role="menu"
