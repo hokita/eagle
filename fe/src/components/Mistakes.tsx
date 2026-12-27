@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { User } from 'firebase/auth'
 import ReactMarkdown from 'react-markdown'
 import { Check, X } from 'lucide-react'
@@ -49,7 +49,7 @@ export default function Mistakes({ user }: Props) {
 
   const insightRequestId = useRef(0)
 
-  const loadInsight = async (currentMistakes: Mistake[], language: 'en' | 'ja') => {
+  const loadInsight = useCallback(async (currentMistakes: Mistake[], language: 'en' | 'ja') => {
     const requestId = ++insightRequestId.current
     const cacheKey = insightCacheKey(language, currentMistakes)
     setInsightError(null)
@@ -78,9 +78,9 @@ export default function Mistakes({ user }: Props) {
     } finally {
       if (requestId === insightRequestId.current) setInsightLoading(false)
     }
-  }
+  }, [])
 
-  const loadMistakes = async () => {
+  const loadMistakes = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
@@ -94,11 +94,11 @@ export default function Mistakes({ user }: Props) {
     } finally {
       setLoading(false)
     }
-  }
+  }, [loadInsight])
 
   useEffect(() => {
     loadMistakes()
-  }, [])
+  }, [loadMistakes])
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
