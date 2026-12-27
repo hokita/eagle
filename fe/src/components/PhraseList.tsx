@@ -6,9 +6,9 @@ interface Props {
 
 export default function PhraseList({ phrases }: Props) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {phrases.map(phrase => (
-        <div key={phrase.phrase} className="rounded-md border border-border p-3">
+        <div key={phrase.phrase}>
           <p className="font-semibold text-foreground">{phrase.phrase}</p>
           <p className="text-sm text-muted-foreground">{phrase.meaning_en}</p>
           <p className="text-sm italic text-foreground">{phrase.example_en}</p>

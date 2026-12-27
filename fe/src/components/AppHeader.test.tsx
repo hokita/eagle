@@ -23,11 +23,6 @@ describe('AppHeader', () => {
     expect(screen.getByRole('link', { name: 'Mistakes' })).toHaveAttribute('href', '/mistakes')
   })
 
-  it('hides the mistakes link when asked', () => {
-    render(<AppHeader user={fakeUser} onOpenSettings={vi.fn()} showMistakesLink={false} />)
-
-    expect(screen.queryByRole('link', { name: 'Mistakes' })).not.toBeInTheDocument()
-  })
 
   it('opens settings when the gear is clicked', () => {
     const onOpenSettings = vi.fn()
@@ -50,11 +45,6 @@ describe('AppHeader', () => {
     expect(screen.getByRole('link', { name: 'Discussion' })).toHaveAttribute('href', '/discussion')
   })
 
-  it('hides the discussion link when showDiscussionLink is false', () => {
-    render(<AppHeader user={fakeUser} onOpenSettings={vi.fn()} showDiscussionLink={false} />)
-
-    expect(screen.queryByRole('link', { name: 'Discussion' })).not.toBeInTheDocument()
-  })
 
   it('shows the phrases link by default', () => {
     render(<AppHeader user={fakeUser} onOpenSettings={vi.fn()} />)
@@ -62,9 +52,28 @@ describe('AppHeader', () => {
     expect(screen.getByRole('link', { name: 'Phrases' })).toHaveAttribute('href', '/phrases')
   })
 
-  it('hides the phrases link when showPhrasesLink is false', () => {
-    render(<AppHeader user={fakeUser} onOpenSettings={vi.fn()} showPhrasesLink={false} />)
 
-    expect(screen.queryByRole('link', { name: 'Phrases' })).not.toBeInTheDocument()
+  it('keeps every section link on a section page, so the nav does not shift', () => {
+    render(<AppHeader user={fakeUser} onOpenSettings={vi.fn()} current="mistakes" />)
+
+    expect(screen.getByRole('link', { name: 'Mistakes' })).toHaveAttribute('href', '/mistakes')
+    expect(screen.getByRole('link', { name: 'Phrases' })).toHaveAttribute('href', '/phrases')
+    expect(screen.getByRole('link', { name: 'Discussion' })).toHaveAttribute('href', '/discussion')
+  })
+
+  it('marks only the current section link as the current page', () => {
+    render(<AppHeader user={fakeUser} onOpenSettings={vi.fn()} current="phrases" />)
+
+    expect(screen.getByRole('link', { name: 'Phrases' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Mistakes' })).not.toHaveAttribute('aria-current')
+    expect(screen.getByRole('link', { name: 'Discussion' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('marks no section link on the practice page', () => {
+    render(<AppHeader user={fakeUser} onOpenSettings={vi.fn()} />)
+
+    for (const name of ['Mistakes', 'Phrases', 'Discussion']) {
+      expect(screen.getByRole('link', { name })).not.toHaveAttribute('aria-current')
+    }
   })
 })

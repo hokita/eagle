@@ -180,6 +180,11 @@ describe('DiscussionSession', () => {
     expect(screen.queryByText("Couldn't create your summary. Try again.")).not.toBeInTheDocument()
   })
 
+  it('marks the Discussion link as the current page', async () => {
+    await startSession()
+    expect(screen.getByRole('link', { name: 'Discussion' })).toHaveAttribute('aria-current', 'page')
+  })
+
   it('links to the discussion history from the page header', async () => {
     await startSession()
     expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute(
