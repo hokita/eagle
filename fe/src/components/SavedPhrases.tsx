@@ -10,12 +10,12 @@ import AppHeader from './AppHeader'
 import SettingsSheet from './SettingsSheet'
 import { api, type SavedPhrase } from '@/lib/api'
 import { useSettings } from '@/lib/useSettings'
+import { SECTION_LABEL } from '@/components/ui/section-label'
 
 interface Props {
   user: User
 }
 
-const LABEL = 'text-xs font-semibold uppercase tracking-wide text-muted-foreground'
 
 interface CardProps {
   phrase: SavedPhrase
@@ -94,7 +94,7 @@ function PhraseCard({ phrase, onUpdated, onDeleted }: CardProps) {
           <>
             <p className="text-sm text-muted-foreground">{phrase.meaning}</p>
             <div className="space-y-1.5 border-t border-border pt-2">
-              <div className={LABEL}>Examples</div>
+              <div className={SECTION_LABEL}>Examples</div>
               <ul className="space-y-1.5" aria-label={`Examples for ${phrase.phrase}`}>
                 {phrase.examples.map((example, index) => (
                   <li

@@ -1,4 +1,5 @@
 import type { DiscussionMessage } from '@/lib/api'
+import { SECTION_LABEL } from '@/components/ui/section-label'
 
 interface Props {
   messages: DiscussionMessage[]
@@ -26,7 +27,7 @@ export default function Transcript({ messages, refinements }: Props) {
             {refined !== undefined && !unchanged && (
               <div className="mt-1">
                 <span className="inline-block rounded-lg border border-border bg-background px-3 py-2 text-left text-sm text-foreground">
-                  <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <span className={`block ${SECTION_LABEL}`}>
                     More natural
                   </span>
                   {refined}
@@ -35,7 +36,7 @@ export default function Transcript({ messages, refinements }: Props) {
             )}
             {unchanged && (
               <div className="mt-1">
-                <span className="inline-block rounded-md border border-success-subtle-border bg-success-subtle px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-success-subtle-foreground">
+                <span className="inline-block rounded-md border border-success-subtle-border bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success-subtle-foreground">
                   Already natural
                 </span>
               </div>
