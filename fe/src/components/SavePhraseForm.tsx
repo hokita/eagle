@@ -30,8 +30,8 @@ export default function SavePhraseForm({ sentenceId }: Props) {
       const result = await api.savePhrase(sentenceId, trimmed)
       setSaved(prev => [...prev, result])
       setPhrase('')
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save phrase')
+    } catch {
+      setError("Couldn't save this phrase. Try again.")
     } finally {
       setSaving(false)
     }

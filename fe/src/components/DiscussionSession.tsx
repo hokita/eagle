@@ -11,6 +11,7 @@ import ChatTranscript from './ChatTranscript'
 import ReflectionPrompt from './ReflectionPrompt'
 import SummaryView from './SummaryView'
 import { useSettings } from '@/lib/useSettings'
+import { ApiError } from '@/lib/apiError'
 import {
   api,
   type DiscussionQuestion,
@@ -44,10 +45,10 @@ export default function DiscussionSession({ user }: Props) {
       setQuestion(q)
       setPhase('conversation')
     } catch (err) {
-      if (err instanceof Error && err.message === 'API error: 404') {
+      if (err instanceof ApiError && err.status === 404) {
         setError('No discussion questions available yet.')
       } else {
-        setError('Failed to load a question.')
+        setError("Couldn't load a question. Try again.")
       }
     }
   }
@@ -68,7 +69,7 @@ export default function DiscussionSession({ user }: Props) {
         setTranscript([...current, { role: 'ai', text: reply.message }])
       }
     } catch {
-      setError('Something went wrong. Please try again.')
+      setError("Couldn't send your reply. Try again.")
     } finally {
       setBusy(false)
     }
@@ -94,7 +95,7 @@ export default function DiscussionSession({ user }: Props) {
       setReflection(text)
       setPhase('summary')
     } catch {
-      setError('Something went wrong. Please try again.')
+      setError("Couldn't create your summary. Try again.")
     } finally {
       setBusy(false)
     }

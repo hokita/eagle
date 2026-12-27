@@ -84,7 +84,7 @@ describe('Mistakes', () => {
   it('shows an error state with a working retry button', async () => {
     mockApi.listMistakes.mockRejectedValueOnce(new Error('boom'))
     render(<Mistakes user={fakeUser} />)
-    await screen.findByText('boom')
+    await screen.findByText("Couldn't load your mistakes. Try again.")
     mockApi.listMistakes.mockResolvedValueOnce({ mistakes: [] })
     fireEvent.click(screen.getByRole('button', { name: /try again/i }))
     await screen.findByText(/no mistakes yet/i)
@@ -180,7 +180,7 @@ describe('Mistakes', () => {
     })
     mockApi.getMistakesInsight.mockRejectedValueOnce(new Error('insight boom'))
     render(<Mistakes user={fakeUser} />)
-    await screen.findByText('insight boom')
+    await screen.findByText("Couldn't load the insight. Try again.")
     mockApi.getMistakesInsight.mockResolvedValueOnce({ insight: 'You often drop articles.' })
     fireEvent.click(screen.getByRole('button', { name: /try again/i }))
     await screen.findByText('You often drop articles.')

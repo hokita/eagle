@@ -90,7 +90,7 @@ describe('SavePhraseForm', () => {
     fireEvent.change(screen.getByLabelText('Phrase'), { target: { value: 'to a minimum' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save Phrase' }))
 
-    expect(await screen.findByText('API error: 500')).toBeInTheDocument()
+    expect(await screen.findByText("Couldn't save this phrase. Try again.")).toBeInTheDocument()
     expect(screen.getByLabelText('Phrase')).toHaveValue('to a minimum')
     expect(screen.queryByRole('list', { name: 'Saved phrases' })).not.toBeInTheDocument()
   })

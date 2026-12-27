@@ -103,7 +103,7 @@ describe('SessionHistory', () => {
   it('shows an error with retry when loading fails', async () => {
     vi.mocked(api.listDiscussionSessions).mockRejectedValueOnce(new Error('API error: 500'))
     render(<SessionHistory user={user} />)
-    expect(await screen.findByText('Failed to load sessions.')).toBeInTheDocument()
+    expect(await screen.findByText("Couldn't load your discussion history. Try again.")).toBeInTheDocument()
     vi.mocked(api.listDiscussionSessions).mockResolvedValue({ sessions: [summary] })
     fireEvent.click(screen.getByRole('button', { name: 'Try Again' }))
     expect(await screen.findByText('Who is responsible?')).toBeInTheDocument()
@@ -155,7 +155,7 @@ describe('SessionHistory', () => {
     vi.mocked(api.getDiscussionSession).mockRejectedValueOnce(new Error('API error: 500'))
     render(<SessionHistory user={user} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Who is responsible?' }))
-    expect(await screen.findByText('Failed to load the session.')).toBeInTheDocument()
+    expect(await screen.findByText("Couldn't load this session. Try again.")).toBeInTheDocument()
     expect(screen.getByText('Who is responsible?')).toBeInTheDocument()
 
     vi.mocked(api.getDiscussionSession).mockResolvedValue(detail)
@@ -184,7 +184,7 @@ describe('SessionHistory', () => {
     await act(async () => {
       rejectFirst(new Error('API error: 500'))
     })
-    expect(screen.queryByText('Failed to load the session.')).not.toBeInTheDocument()
+    expect(screen.queryByText("Couldn't load this session. Try again.")).not.toBeInTheDocument()
     expect(screen.getByText('Second summary!')).toBeInTheDocument()
   })
 
@@ -203,12 +203,12 @@ describe('SessionHistory', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Who is responsible?' }))
     fireEvent.click(screen.getByRole('button', { name: 'Second question?' }))
-    expect(await screen.findByText('Failed to load the session.')).toBeInTheDocument()
+    expect(await screen.findByText("Couldn't load this session. Try again.")).toBeInTheDocument()
 
     await act(async () => {
       rejectFirst(new Error('API error: 500'))
     })
-    expect(screen.getByText('Failed to load the session.')).toBeInTheDocument()
+    expect(screen.getByText("Couldn't load this session. Try again.")).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Try Again' })).toBeInTheDocument()
   })
 
@@ -234,7 +234,7 @@ describe('SessionHistory', () => {
     await act(async () => {
       rejectFirst(new Error('API error: 500'))
     })
-    expect(screen.queryByText('Failed to load the session.')).not.toBeInTheDocument()
+    expect(screen.queryByText("Couldn't load this session. Try again.")).not.toBeInTheDocument()
     expect(screen.getByText(detail.refined_messages[0])).toBeInTheDocument()
   })
 })

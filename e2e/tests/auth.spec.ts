@@ -13,7 +13,7 @@ test('signs in and lands on the Translator with a sentence loaded', async ({ pag
 
 test('signs out and returns to the login screen', async ({ page }) => {
   await signInAndGetSentence(page)
-  await page.locator('img.cursor-pointer').click()
+  await page.getByRole('button', { name: 'Account menu' }).click()
   await page.getByRole('menuitem', { name: 'Sign out' }).click()
   await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible()
 })

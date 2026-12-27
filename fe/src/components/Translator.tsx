@@ -37,6 +37,7 @@ export default function Translator({ user }: Props) {
   const [loading, setLoading] = useState(true)
   const [histories, setHistories] = useState<AnswerHistory[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
   const [correctCount, setCorrectCount] = useState(0)
   const [incorrectCount, setIncorrectCount] = useState(0)
   const [isReported, setIsReported] = useState(false)
@@ -63,9 +64,9 @@ export default function Translator({ user }: Props) {
       setCurrentSentence(sentence)
       setCorrectCount(sentence.correct_count)
       setIncorrectCount(sentence.incorrect_count)
-    } catch (err) {
+    } catch {
       if (requestId !== latestRequestId.current) return
-      setError(err instanceof Error ? err.message : 'Failed to load sentence')
+      setError("Couldn't load a sentence. Try again.")
     } finally {
       if (requestId === latestRequestId.current) setLoading(false)
     }
@@ -90,6 +91,7 @@ export default function Translator({ user }: Props) {
     setShowAnswer(false)
     setHistories([])
     setError(null)
+    setActionError(null)
     setCorrectCount(0)
     setIncorrectCount(0)
     setIsReported(false)
@@ -122,9 +124,9 @@ export default function Translator({ user }: Props) {
       const result = await api.explainAnswer(currentSentence.id, userTranslation, lang)
       if (requestId !== explainRequestId.current) return
       setExplanation(result.explanation)
-    } catch (err) {
+    } catch {
       if (requestId !== explainRequestId.current) return
-      setExplainError(err instanceof Error ? err.message : 'Failed to load explanation')
+      setExplainError("Couldn't load the explanation. Try again.")
     } finally {
       if (requestId === explainRequestId.current) setExplaining(false)
     }
@@ -146,9 +148,9 @@ export default function Translator({ user }: Props) {
       )
       if (requestId !== askRequestId.current) return
       setFollowUps(prev => [...prev, { question, answer: result.answer }])
-    } catch (err) {
+    } catch {
       if (requestId !== askRequestId.current) return
-      setAskError(err instanceof Error ? err.message : 'Failed to answer the question')
+      setAskError("Couldn't answer your question. Try again.")
     } finally {
       if (requestId === askRequestId.current) setAsking(false)
     }
@@ -156,6 +158,7 @@ export default function Translator({ user }: Props) {
 
   const checkTranslation = async () => {
     if (!currentSentence) return
+    setActionError(null)
     try {
       const result = await api.checkAnswer(currentSentence.id, userTranslation.trim())
       setFeedback(result.is_correct ? 'correct' : 'incorrect')
@@ -163,8 +166,8 @@ export default function Translator({ user }: Props) {
       setShowAnswer(true)
       if (result.is_correct) setCorrectCount(prev => prev + 1)
       else setIncorrectCount(prev => prev + 1)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to check answer')
+    } catch {
+      setActionError("Couldn't check your answer. Try again.")
     }
   }
 
@@ -174,11 +177,12 @@ export default function Translator({ user }: Props) {
   }
 
   const reportSentence = async (sentenceId: number) => {
+    setActionError(null)
     try {
       await api.reportSentence(sentenceId)
       setIsReported(true)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to report sentence')
+    } catch {
+      setActionError("Couldn't report this sentence. Try again.")
     }
   }
 
@@ -197,7 +201,7 @@ export default function Translator({ user }: Props) {
         ) : error || !currentSentence ? (
           <Card>
             <CardContent className="p-5">
-              <p className="mb-4 text-foreground">{error || 'Failed to load content'}</p>
+              <p className="mb-4 text-foreground">{error}</p>
               <Button onClick={() => getRandomSentence(levels)} className="w-full">
                 Try Again
               </Button>
@@ -271,6 +275,11 @@ export default function Translator({ user }: Props) {
             </div>
 
             <div className="sticky bottom-0 pb-4 pt-3">
+              {actionError && (
+                <p role="alert" className="mb-2 rounded-md border border-destructive-subtle-border bg-destructive-subtle px-3 py-2 text-sm text-destructive-subtle-foreground">
+                  {actionError}
+                </p>
+              )}
               {!showAnswer ? (
                 <Button
                   onClick={checkTranslation}

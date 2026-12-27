@@ -92,6 +92,30 @@ describe('answering phase', () => {
     expect(input).toHaveValue('I have no time.')
   })
 
+  it('keeps the typed answer and retries the check when checking fails', async () => {
+    mockApi.checkAnswer.mockRejectedValueOnce(new Error('API error: 500'))
+    await renderAndLoad()
+    fireEvent.change(screen.getByLabelText('Your English translation'), {
+      target: { value: 'I have no time.' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Check Translation' }))
+
+    expect(await screen.findByText("Couldn't check your answer. Try again.")).toBeInTheDocument()
+    expect(screen.getByLabelText('Your English translation')).toHaveValue('I have no time.')
+    expect(screen.getByText(fakeSentence.japanese)).toBeInTheDocument()
+
+    mockApi.checkAnswer.mockResolvedValueOnce({
+      is_correct: true,
+      correct_answer: fakeSentence.english,
+      histories: [],
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Check Translation' }))
+
+    expect(await screen.findByRole('button', { name: 'Next Sentence' })).toBeInTheDocument()
+    expect(screen.queryByText("Couldn't check your answer. Try again.")).not.toBeInTheDocument()
+    expect(mockApi.getRandomSentence).toHaveBeenCalledTimes(1)
+  })
+
   it('submits on Ctrl+Enter', async () => {
     mockApi.checkAnswer.mockResolvedValue({
       is_correct: false,
@@ -111,7 +135,8 @@ describe('answering phase', () => {
     mockApi.getRandomSentence.mockRejectedValue(new Error('boom'))
     render(<Translator user={fakeUser} />)
 
-    expect(await screen.findByText('boom')).toBeInTheDocument()
+    expect(await screen.findByText("Couldn't load a sentence. Try again.")).toBeInTheDocument()
+    expect(screen.queryByText('boom')).not.toBeInTheDocument()
 
     mockApi.getRandomSentence.mockResolvedValue(fakeSentence)
     fireEvent.click(screen.getByRole('button', { name: 'Try Again' }))
@@ -391,7 +416,7 @@ describe('review phase', () => {
     await answerIncorrectly()
 
     fireEvent.click(screen.getByRole('button', { name: 'Explain' }))
-    expect(await screen.findByText('Explain failed')).toBeInTheDocument()
+    expect(await screen.findByText("Couldn't load the explanation. Try again.")).toBeInTheDocument()
 
     mockApi.explainAnswer.mockResolvedValue({ explanation: 'Recovered.' })
     fireEvent.click(screen.getByRole('button', { name: 'Try Again' }))
@@ -481,6 +506,22 @@ describe('review phase', () => {
 
     expect(await screen.findByRole('button', { name: 'Reported' })).toBeInTheDocument()
     expect(mockApi.reportSentence).toHaveBeenCalledWith(1)
+  })
+
+  it('stays on the review and lets the user report again when reporting fails', async () => {
+    mockApi.reportSentence.mockRejectedValueOnce(new Error('API error: 500'))
+    await answerIncorrectly()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Report' }))
+
+    expect(await screen.findByText("Couldn't report this sentence. Try again.")).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next Sentence' })).toBeInTheDocument()
+
+    mockApi.reportSentence.mockResolvedValueOnce(undefined)
+    fireEvent.click(screen.getByRole('button', { name: 'Report' }))
+
+    expect(await screen.findByRole('button', { name: 'Reported' })).toBeInTheDocument()
+    expect(screen.queryByText("Couldn't report this sentence. Try again.")).not.toBeInTheDocument()
   })
 
   it('resets to the answering phase on Next Sentence', async () => {
@@ -645,7 +686,7 @@ describe('follow-up questions', () => {
 
     await ask('Why is that?')
 
-    expect(await screen.findByText('Follow-up failed')).toBeInTheDocument()
+    expect(await screen.findByText("Couldn't answer your question. Try again.")).toBeInTheDocument()
 
     mockApi.askFollowUp.mockResolvedValue({ answer: 'Recovered.' })
     fireEvent.click(screen.getByRole('button', { name: 'Ask' }))

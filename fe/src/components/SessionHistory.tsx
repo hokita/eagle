@@ -39,7 +39,7 @@ export default function SessionHistory({ user }: Props) {
       const result = await api.listDiscussionSessions()
       setSessions(result.sessions)
     } catch {
-      setError('Failed to load sessions.')
+      setError("Couldn't load your discussion history. Try again.")
     }
   }
 
@@ -142,7 +142,7 @@ export default function SessionHistory({ user }: Props) {
                   {open && detailErrors[session.id] && (
                     <Card>
                       <CardContent className="pt-6 space-y-2 text-sm">
-                        <p className="text-foreground">Failed to load the session.</p>
+                        <p className="text-foreground">Couldn&apos;t load this session. Try again.</p>
                         <Button onClick={() => fetchDetail(session.id)} className="w-full">
                           Try Again
                         </Button>

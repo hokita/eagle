@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { User } from 'firebase/auth'
 import ReactMarkdown from 'react-markdown'
 import { Check, X } from 'lucide-react'
@@ -49,7 +49,7 @@ export default function Mistakes({ user }: Props) {
 
   const insightRequestId = useRef(0)
 
-  const loadInsight = async (currentMistakes: Mistake[], language: 'en' | 'ja') => {
+  const loadInsight = useCallback(async (currentMistakes: Mistake[], language: 'en' | 'ja') => {
     const requestId = ++insightRequestId.current
     const cacheKey = insightCacheKey(language, currentMistakes)
     setInsightError(null)
@@ -72,15 +72,15 @@ export default function Mistakes({ user }: Props) {
       if (cacheKey) {
         sessionStorage.setItem(cacheKey, result.insight)
       }
-    } catch (err) {
+    } catch {
       if (requestId !== insightRequestId.current) return
-      setInsightError(err instanceof Error ? err.message : 'Failed to load insight')
+      setInsightError("Couldn't load the insight. Try again.")
     } finally {
       if (requestId === insightRequestId.current) setInsightLoading(false)
     }
-  }
+  }, [])
 
-  const loadMistakes = async () => {
+  const loadMistakes = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
@@ -89,16 +89,16 @@ export default function Mistakes({ user }: Props) {
       if (result.mistakes.length > 0) {
         loadInsight(result.mistakes, loadStoredLanguage())
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load mistakes')
+    } catch {
+      setError("Couldn't load your mistakes. Try again.")
     } finally {
       setLoading(false)
     }
-  }
+  }, [loadInsight])
 
   useEffect(() => {
     loadMistakes()
-  }, [])
+  }, [loadMistakes])
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">

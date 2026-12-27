@@ -12,6 +12,7 @@ vi.mock('@/lib/api', () => ({
 vi.mock('@/lib/firebase', () => ({ auth: { currentUser: null } }))
 
 import { api } from '@/lib/api'
+import { ApiError } from '@/lib/apiError'
 import DiscussionSession from './DiscussionSession'
 
 const user = { displayName: 'Tester', email: 't@example.com', photoURL: null } as unknown as User
@@ -138,7 +139,7 @@ describe('DiscussionSession', () => {
     vi.mocked(api.discussionReply).mockRejectedValueOnce(new Error('API error: 500'))
     await startSession()
     await answerOnce('I think companies.')
-    expect(await screen.findByText('Something went wrong. Please try again.')).toBeInTheDocument()
+    expect(await screen.findByText("Couldn't send your reply. Try again.")).toBeInTheDocument()
     vi.mocked(api.discussionReply).mockResolvedValue({ done: false, message: 'Recovered follow-up?' })
     fireEvent.click(screen.getByRole('button', { name: 'Try Again' }))
     await waitFor(() => expect(screen.getByText('Recovered follow-up?')).toBeInTheDocument())
@@ -148,7 +149,7 @@ describe('DiscussionSession', () => {
     vi.mocked(api.discussionReply).mockRejectedValueOnce(new Error('API error: 500'))
     await startSession()
     await answerOnce('I think companies.')
-    expect(await screen.findByText('Something went wrong. Please try again.')).toBeInTheDocument()
+    expect(await screen.findByText("Couldn't send your reply. Try again.")).toBeInTheDocument()
 
     vi.mocked(api.discussionReply).mockResolvedValueOnce({ done: false, message: 'Recovered follow-up?' })
     await answerOnce('I think companies, actually.')
@@ -171,12 +172,12 @@ describe('DiscussionSession', () => {
     await waitFor(() => expect(screen.getByLabelText('Japanese reflection')).toBeInTheDocument())
     fireEvent.change(screen.getByLabelText('Japanese reflection'), { target: { value: 'あ' } })
     fireEvent.click(screen.getByRole('button', { name: 'Finish' }))
-    expect(await screen.findByText('Something went wrong. Please try again.')).toBeInTheDocument()
+    expect(await screen.findByText("Couldn't create your summary. Try again.")).toBeInTheDocument()
 
     vi.mocked(api.discussionComplete).mockResolvedValueOnce(summary)
     fireEvent.click(screen.getByRole('button', { name: 'Finish' }))
     await waitFor(() => expect(screen.getByText(summary.refined_messages[0])).toBeInTheDocument())
-    expect(screen.queryByText('Something went wrong. Please try again.')).not.toBeInTheDocument()
+    expect(screen.queryByText("Couldn't create your summary. Try again.")).not.toBeInTheDocument()
   })
 
   it('links to the discussion history from the page header', async () => {
@@ -187,9 +188,20 @@ describe('DiscussionSession', () => {
     )
   })
 
+  it('shows a plain message with retry when the question fails to load', async () => {
+    vi.mocked(api.getDiscussionQuestion).mockReset()
+    vi.mocked(api.getDiscussionQuestion).mockRejectedValueOnce(new ApiError(500))
+    render(<DiscussionSession user={user} />)
+    expect(await screen.findByText("Couldn't load a question. Try again.")).toBeInTheDocument()
+
+    vi.mocked(api.getDiscussionQuestion).mockResolvedValue(question)
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }))
+    expect(await screen.findByText(question.question_en)).toBeInTheDocument()
+  })
+
   it('shows a distinct message when the question bank is empty (404)', async () => {
     vi.mocked(api.getDiscussionQuestion).mockReset()
-    vi.mocked(api.getDiscussionQuestion).mockRejectedValue(new Error('API error: 404'))
+    vi.mocked(api.getDiscussionQuestion).mockRejectedValue(new ApiError(404))
     render(<DiscussionSession user={user} />)
     expect(
       await screen.findByText('No discussion questions available yet.')
