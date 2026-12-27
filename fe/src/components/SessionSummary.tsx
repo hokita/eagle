@@ -28,10 +28,9 @@ export default function SessionSummary({
     <div className="space-y-3">
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base">Conversation</CardTitle>
+          <CardTitle className="text-base">{question}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          <p className="text-sm font-semibold text-muted-foreground">{question}</p>
           {refinedMessages.length > 0 && (
             <p className="text-sm text-muted-foreground">
               Under each of your messages: how a native speaker would say it.
@@ -44,13 +43,10 @@ export default function SessionSummary({
       {reflectionJa && (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-base">Reflection</CardTitle>
+            <CardTitle className="text-base">What you could not yet say in English</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">
-              What you wanted to say but could not yet say in English.
-            </p>
-            <p className="mt-2 text-foreground">{reflectionJa}</p>
+            <p className="text-foreground">{reflectionJa}</p>
           </CardContent>
         </Card>
       )}

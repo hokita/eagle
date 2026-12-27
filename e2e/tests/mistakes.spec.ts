@@ -9,7 +9,7 @@ test('an incorrect answer shows up on the mistakes page', async ({ page }) => {
   await expect(page.getByText('Not quite right. Try again!')).toBeVisible()
 
   await page.getByRole('link', { name: 'Mistakes' }).click()
-  await expect(page.getByRole('heading', { name: 'Mistakes' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^\d+ sentences? to review$/ })).toBeVisible()
   await expect(page.getByText(sentence.japanese)).toBeVisible()
   await expect(page.getByText(sentence.english)).toBeVisible()
   await expect(page.getByText('This is definitely the wrong answer').first()).toBeVisible()

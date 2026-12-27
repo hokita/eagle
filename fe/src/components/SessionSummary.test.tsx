@@ -31,18 +31,22 @@ function renderSummary(overrides = {}) {
 }
 
 describe('SessionSummary', () => {
-  it('shows the question and the whole conversation', () => {
+  it('titles the conversation with its question, shown once, above the whole conversation', () => {
     renderSummary()
-    expect(screen.getByText('Conversation')).toBeInTheDocument()
-    expect(screen.getByText('Who should take responsibility?')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Who should take responsibility?' })).toBeInTheDocument()
+    expect(screen.getAllByText('Who should take responsibility?')).toHaveLength(1)
+    expect(screen.queryByText('Conversation')).not.toBeInTheDocument()
     expect(screen.getByText('I think companies are responsible.')).toBeInTheDocument()
     expect(screen.getByText('What makes you say that?')).toBeInTheDocument()
   })
 
   it('shows the Japanese reflection', () => {
     renderSummary()
-    expect(screen.getByText('Reflection')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'What you could not yet say in English' })).toBeInTheDocument()
     expect(screen.getByText('制度そのものを変えるべきだと思う。')).toBeInTheDocument()
+    expect(
+      screen.queryByText('What you wanted to say but could not yet say in English.')
+    ).not.toBeInTheDocument()
   })
 
   it('shows each of your messages refined, directly under it', () => {
@@ -96,7 +100,7 @@ describe('SessionSummary', () => {
       naturalnessFixEn: '',
       phrases: [],
     })
-    expect(screen.queryByText('Reflection')).not.toBeInTheDocument()
+    expect(screen.queryByText('What you could not yet say in English')).not.toBeInTheDocument()
     expect(
       screen.queryByText('Under each of your messages: how a native speaker would say it.')
     ).not.toBeInTheDocument()
@@ -104,7 +108,7 @@ describe('SessionSummary', () => {
     expect(screen.queryByText('Why it sounded unnatural')).not.toBeInTheDocument()
     expect(screen.queryByText('How to fix it')).not.toBeInTheDocument()
     expect(screen.queryByText('Useful phrases')).not.toBeInTheDocument()
-    expect(screen.getByText('Conversation')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Who should take responsibility?' })).toBeInTheDocument()
     expect(screen.getByText('I think companies are responsible.')).toBeInTheDocument()
   })
 })

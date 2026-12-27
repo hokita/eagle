@@ -97,8 +97,8 @@ describe('SessionHistory', () => {
 
     const titles = await screen.findAllByRole('heading', { level: 3 })
     expect(titles.map(t => t.textContent)).toEqual([
-      'Conversation',
-      'Reflection',
+      'Who is responsible?',
+      'What you could not yet say in English',
       'Why it sounded unnatural',
       'Useful phrases',
     ])
@@ -109,9 +109,7 @@ describe('SessionHistory', () => {
     expect(screen.getByText('How to fix it')).toBeInTheDocument()
 
     expect(screen.getAllByText('Who is responsible?')).toHaveLength(1)
-    expect(screen.getByText('Conversation').closest('.rounded-lg')).toHaveTextContent(
-      'Who is responsible?'
-    )
+    expect(screen.getByRole('heading', { name: 'Who is responsible?' })).toBeInTheDocument()
     expect(screen.getByText('environment')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Who is responsible?' })).toBeInTheDocument()
   })
