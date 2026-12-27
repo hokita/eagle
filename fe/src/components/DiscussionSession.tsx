@@ -5,6 +5,7 @@ import Link from 'next/link'
 import type { User } from 'firebase/auth'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { LoadingCard } from '@/components/ui/loading-card'
 import AppHeader from './AppHeader'
 import SettingsSheet from './SettingsSheet'
 import ChatTranscript from './ChatTranscript'
@@ -151,10 +152,7 @@ export default function DiscussionSession({ user }: Props) {
         )}
 
         {phase === 'loading' && !error && (
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-muted-foreground">Loading...</p>
-          </div>
+          <LoadingCard label="Loading a question…" />
         )}
 
         {phase === 'conversation' && question && (

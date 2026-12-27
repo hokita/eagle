@@ -56,6 +56,13 @@ async function renderAndLoad() {
 }
 
 describe('answering phase', () => {
+  it('shows a named loading status with no spinner while loading', () => {
+    mockApi.getRandomSentence.mockReturnValue(new Promise(() => {}))
+    const { container } = render(<Translator user={fakeUser} />)
+    expect(screen.getByRole('status')).toHaveTextContent('Loading a sentence')
+    expect(container.querySelector('.animate-spin')).toBeNull()
+  })
+
   it('fetches a sentence with no level filter on mount', async () => {
     await renderAndLoad()
     expect(mockApi.getRandomSentence).toHaveBeenCalledWith(undefined)

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import type { User } from 'firebase/auth'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { LoadingCard } from '@/components/ui/loading-card'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import AppHeader from './AppHeader'
@@ -194,10 +195,7 @@ export default function Translator({ user }: Props) {
         <AppHeader user={user} onOpenSettings={() => setSettingsOpen(true)} />
 
         {loading ? (
-          <div className="text-center">
-            <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-primary" />
-            <p className="text-muted-foreground">Loading...</p>
-          </div>
+          <LoadingCard label="Loading a sentence…" />
         ) : error || !currentSentence ? (
           <Card>
             <CardContent className="p-5">

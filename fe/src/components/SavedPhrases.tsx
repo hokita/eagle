@@ -1,11 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
 import type { User } from 'firebase/auth'
 import { Bookmark } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { LoadingCard } from '@/components/ui/loading-card'
+import { EmptyState } from '@/components/ui/empty-state'
 import AppHeader from './AppHeader'
 import SettingsSheet from './SettingsSheet'
 import { api, type SavedPhrase } from '@/lib/api'
@@ -160,10 +161,7 @@ export default function SavedPhrases({ user }: Props) {
         <h2 className="mb-1 text-lg font-bold text-foreground">Phrases</h2>
 
         {loading ? (
-          <div className="text-center">
-            <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-primary" />
-            <p className="text-muted-foreground">Loading...</p>
-          </div>
+          <LoadingCard label="Loading your phrases…" />
         ) : error ? (
           <Card>
             <CardContent className="space-y-4 p-5">
@@ -174,19 +172,13 @@ export default function SavedPhrases({ user }: Props) {
             </CardContent>
           </Card>
         ) : phrases && phrases.length === 0 ? (
-          <Card>
-            <CardContent className="flex flex-col items-center gap-2 p-8 text-center">
-              <Bookmark className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
-              <p className="font-semibold text-foreground">No phrases yet</p>
-              <p className="max-w-xs text-sm text-muted-foreground">
-                Check an answer, then use “Save a phrase” to keep the expressions you want to
-                remember.
-              </p>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/">Practice a sentence</Link>
-              </Button>
-            </CardContent>
-          </Card>
+          <EmptyState
+            icon={Bookmark}
+            title="No phrases yet"
+            description="Check an answer, then use “Save a phrase” to keep the expressions you want to remember."
+            actionLabel="Practice a sentence"
+            actionHref="/"
+          />
         ) : (
           <>
             <p className="mb-3 text-sm text-muted-foreground">

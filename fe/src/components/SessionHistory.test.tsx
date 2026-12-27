@@ -46,6 +46,13 @@ beforeEach(() => {
 })
 
 describe('SessionHistory', () => {
+  it('shows a named loading status with no spinner while loading', () => {
+    vi.mocked(api.listDiscussionSessions).mockReturnValue(new Promise(() => {}))
+    const { container } = render(<SessionHistory user={user} />)
+    expect(screen.getByRole('status')).toHaveTextContent('Loading your discussion history')
+    expect(container.querySelector('.animate-spin')).toBeNull()
+  })
+
   it('marks the Discussion link as the current page', async () => {
     vi.mocked(api.listDiscussionSessions).mockResolvedValue({ sessions: [summary] })
     render(<SessionHistory user={user} />)
@@ -63,7 +70,9 @@ describe('SessionHistory', () => {
   it('shows an empty state', async () => {
     vi.mocked(api.listDiscussionSessions).mockResolvedValue({ sessions: [] })
     render(<SessionHistory user={user} />)
-    expect(await screen.findByText('No sessions yet — try a discussion!')).toBeInTheDocument()
+    expect(await screen.findByText('No discussions yet')).toBeInTheDocument()
+    expect(screen.getByText('Finished discussions show up here with their summary.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Start a discussion' })).toHaveAttribute('href', '/discussion')
   })
 
   it('expands a session inline with its details', async () => {

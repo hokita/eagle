@@ -50,6 +50,13 @@ function card(phrase: string): HTMLElement {
 }
 
 describe('SavedPhrases', () => {
+  it('shows a named loading status with no spinner while loading', () => {
+    mockApi.listPhrases.mockReturnValue(new Promise(() => {}))
+    const { container } = render(<SavedPhrases user={fakeUser} />)
+    expect(screen.getByRole('status')).toHaveTextContent('Loading your phrases')
+    expect(container.querySelector('.animate-spin')).toBeNull()
+  })
+
   it('lists each phrase with its meaning and examples, in English only', async () => {
     mockApi.listPhrases.mockResolvedValue({ phrases: [minimum] })
     render(<SavedPhrases user={fakeUser} />)
