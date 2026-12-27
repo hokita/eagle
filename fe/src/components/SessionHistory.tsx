@@ -2,8 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { User } from 'firebase/auth'
+import { MessagesSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { LoadingCard } from '@/components/ui/loading-card'
+import { EmptyState } from '@/components/ui/empty-state'
 import AppHeader from './AppHeader'
 import SessionSummary from './SessionSummary'
 import SettingsSheet from './SettingsSheet'
@@ -91,16 +94,15 @@ export default function SessionHistory({ user }: Props) {
             </CardContent>
           </Card>
         ) : sessions === null ? (
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-muted-foreground">Loading...</p>
-          </div>
+          <LoadingCard label="Loading your discussion history…" />
         ) : sessions.length === 0 ? (
-          <Card>
-            <CardContent className="pt-6 text-center text-muted-foreground">
-              No sessions yet — try a discussion!
-            </CardContent>
-          </Card>
+          <EmptyState
+            icon={MessagesSquare}
+            title="No discussions yet"
+            description="Finished discussions show up here with their summary."
+            actionLabel="Start a discussion"
+            actionHref="/discussion"
+          />
         ) : (
           <div className="space-y-6">
             {sessions.map(session => {

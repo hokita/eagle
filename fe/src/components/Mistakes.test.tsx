@@ -48,6 +48,13 @@ beforeEach(() => {
 })
 
 describe('Mistakes', () => {
+  it('shows a named loading status with no spinner while loading', () => {
+    mockApi.listMistakes.mockReturnValue(new Promise(() => {}))
+    const { container } = render(<Mistakes user={fakeUser} />)
+    expect(screen.getByRole('status')).toHaveTextContent('Loading your mistakes')
+    expect(container.querySelector('.animate-spin')).toBeNull()
+  })
+
   it('shows a loading state before the list resolves', () => {
     mockApi.listMistakes.mockReturnValue(new Promise(() => {}))
     render(<Mistakes user={fakeUser} />)
@@ -75,10 +82,12 @@ describe('Mistakes', () => {
     expect(screen.getByText('There is no time.')).toBeInTheDocument()
   })
 
-  it('shows an empty state when there are no mistakes', async () => {
+  it('shows an empty state that leads back to practice when there are no mistakes', async () => {
     mockApi.listMistakes.mockResolvedValue({ mistakes: [] })
     render(<Mistakes user={fakeUser} />)
     await screen.findByText(/no mistakes yet/i)
+    expect(screen.getByText('Sentences you get wrong show up here with your past answers.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Practice a sentence' })).toHaveAttribute('href', '/')
   })
 
   it('shows an error state with a working retry button', async () => {

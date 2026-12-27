@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { User } from 'firebase/auth'
 import ReactMarkdown from 'react-markdown'
-import { Check, X } from 'lucide-react'
+import { Check, CircleX, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { LoadingCard } from '@/components/ui/loading-card'
+import { EmptyState } from '@/components/ui/empty-state'
 import AppHeader from './AppHeader'
 import SettingsSheet from './SettingsSheet'
 import { api, type Mistake } from '@/lib/api'
@@ -107,10 +109,7 @@ export default function Mistakes({ user }: Props) {
         <h2 className="mb-4 text-lg font-bold text-foreground">Mistakes</h2>
 
         {loading ? (
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-muted-foreground">Loading...</p>
-          </div>
+          <LoadingCard label="Loading your mistakes…" />
         ) : error ? (
           <Card>
             <CardContent className="pt-6">
@@ -121,11 +120,13 @@ export default function Mistakes({ user }: Props) {
             </CardContent>
           </Card>
         ) : mistakes && mistakes.length === 0 ? (
-          <Card>
-            <CardContent className="pt-6 text-center text-muted-foreground">
-              No mistakes yet — nice work!
-            </CardContent>
-          </Card>
+          <EmptyState
+            icon={CircleX}
+            title="No mistakes yet"
+            description="Sentences you get wrong show up here with your past answers."
+            actionLabel="Practice a sentence"
+            actionHref="/"
+          />
         ) : (
           <div className="space-y-3">
             {(insightLoading || insight || insightError) && (

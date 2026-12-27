@@ -57,6 +57,13 @@ async function answerOnce(text: string) {
 }
 
 describe('DiscussionSession', () => {
+  it('shows a named loading status with no spinner while loading', () => {
+    vi.mocked(api.getDiscussionQuestion).mockReturnValue(new Promise(() => {}))
+    const { container } = render(<DiscussionSession user={user} />)
+    expect(screen.getByRole('status')).toHaveTextContent('Loading a question')
+    expect(container.querySelector('.animate-spin')).toBeNull()
+  })
+
   it('loads a question and shows the conversation phase', async () => {
     await startSession()
     expect(screen.getByLabelText('Your answer')).toBeInTheDocument()
