@@ -39,6 +39,8 @@ The page was checked against origin/main `ffdccbd` (2026-12-27). This plan is ch
 | D8 | Translate eyebrow "Translate into English · Level 2 · page 12" | No "page 12" | There is no page number in the data; showing one would invent a number. The eyebrow uses `levelSummary(levels)`. |
 | D9 | Phone top bar shows the wordmark without the logo | Same, and the rail drops the 28px logo too | Follows the approved mock. The logo stays on the login screen and as the favicon. |
 | D10 | "History stays reachable from Discussion" on phone | Kept as it is on main: the "History" link in the Discussion page header (`fe/src/components/DiscussionSession.tsx:127-132`) and "View history" on the summary (`fe/src/components/SummaryView.tsx:46`) | Already there. On `/discussion/history` the phone tab bar highlights Discussion. |
+| D11 | (not on the page) | The Discussion page's own "History" link (`fe/src/components/DiscussionSession.tsx:122-128`) is hidden at `md` and up | The rail already shows History there; two links to the same place side by side repeat a fact. Phone keeps it because the tabs have no History. |
+| D12 | Rail shows the account email in full | Name, or email when there is none, truncated to the rail width | 224px fits about 18 characters; wrapping split the address mid-word. The account menu, one tap away, shows it in full. |
 
 ## Global constraints
 
@@ -80,9 +82,10 @@ Inputs no task's unit tests reach, most likely to bite first:
 | `fe/src/components/Translator.tsx:192-196,315-317` | modify | Wrap body in `AppShell current="translate"` |
 | `fe/src/components/Mistakes.tsx:110-114,201-202` | modify | `current="mistakes"` |
 | `fe/src/components/SavedPhrases.tsx:153-161,208-209` | modify | `current="phrases"` |
-| `fe/src/components/DiscussionSession.tsx:118-126,192-193` | modify | `current="discussion"` |
+| `fe/src/components/DiscussionSession.tsx:118-126,192-193` | modify | `current="discussion"`; page History link `md:hidden` (D11) |
 | `fe/src/components/SessionHistory.tsx:81-85,179-180` | modify | `current="history"` |
 | `fe/src/components/Translator.test.tsx`, `SessionHistory.test.tsx:60` | modify | Current-item assertions |
+| `fe/src/components/DiscussionSession.test.tsx`, `Mistakes.test.tsx` | modify | Scope the History link and insight list queries to `main`, now that the nav also has links and lists |
 | `e2e/tests/shell.spec.ts` | create | Rail, tabs, account menu, tablet width |
 | `e2e/tests/sticky-action.spec.ts` | modify | Next Sentence above the tab bar |
 
@@ -123,7 +126,7 @@ Inputs no task's unit tests reach, most likely to bite first:
   - `Translator.test.tsx`: `marks Translate as the current page`: after the sentence loads, `getByRole('link', { name: 'Translate' })` has `aria-current="page"`.
   - `SessionHistory.test.tsx:60`: change the expected current link from Discussion to History.
 - [ ] **Step 2: Run** `cd fe && npx vitest run src/components/Translator.test.tsx src/components/SessionHistory.test.tsx`. Expected: FAIL (no Translate link; Discussion is current).
-- [ ] **Step 3: Replace** `<div className="min-h-screen p-4"><div className="mx-auto max-w-2xl"><AppHeader …/>` with `<AppShell user={user} current="…" onOpenSettings={() => setSettingsOpen(true)}><div className="mx-auto max-w-2xl p-4">` in the five page components; keep each body and its `SettingsSheet` unchanged inside the shell. Delete `AppHeader.tsx` and `AppHeader.test.tsx`.
+- [ ] **Step 3: Replace** `<div className="min-h-screen p-4"><div className="mx-auto max-w-2xl"><AppHeader …/>` with `<AppShell user={user} current="…" onOpenSettings={() => setSettingsOpen(true)}><div className="mx-auto max-w-2xl p-4 md:p-6">` in the five page components; keep each body and its `SettingsSheet` unchanged inside the shell. Delete `AppHeader.tsx` and `AppHeader.test.tsx`.
 - [ ] **Step 4: Run** `cd fe && npm test && npx tsc --noEmit && npm run lint && npm run knip`. Expected: all pass, knip reports nothing.
 - [ ] **Step 5: Commit** `Put every page inside the app shell`.
 
@@ -143,7 +146,9 @@ Tests written before Task 1.1's code lands fail on main; run them there first to
   - `shell.spec.ts` › `the rail links to history on desktop`: click `link 'History'` in nav "Main"; `heading 'Discussion History'` visible; that link has `aria-current="page"`.
   - `shell.spec.ts` › `the phone tab bar shows four tabs` (390×844): in nav "Main", links `Translate`, `Discussion`, `Mistakes`, `Phrases` are visible and `History` is hidden.
   - `shell.spec.ts` › `content starts right of the rail at tablet width` (820×1000): `main` left edge ≥ nav right edge, and the Japanese sentence is visible.
-  - `sticky-action.spec.ts` › `the action row sits above the tab bar on phone`: after an incorrect check, `Next Sentence` bottom ≤ nav "Main" top.
+  - `sticky-action.spec.ts` › `the action row sits above the tab bar`: after an incorrect check, `Next Sentence` bottom ≤ nav "Main" top.
+  - `shell.spec.ts` › `the discussion page leaves the history link to the rail` (desktop): exactly one visible "History" link (D11).
+  - `shell.spec.ts` › `the discussion page links to history` (phone): the page's History link opens "Discussion History".
 - [ ] **Step 2: Run** the suite on the branch before Task 1.1 (or on main). Expected: the four tests FAIL.
 - [ ] **Step 3:** No new code: Tasks 1.1-1.3 make them pass.
 - [ ] **Step 4: Run** the full e2e suite. Expected: all PASS, including the unchanged `helpers.ts` and `mistakes.spec.ts` (D2).
@@ -153,7 +158,7 @@ Tests written before Task 1.1's code lands fail on main; run them there first to
 
 - [ ] Run every check in Global constraints; run unslop-code's and unslop-ui's mechanical self-checks on `fe/src`.
 - [ ] Capture to-be shots of every screen (translate, translate review, settings, mistakes, phrases, discussion, discussion summary, history, history detail, login) at desktop, tablet and phone from a local build; pair each with the as-is shot from `2e1c109`.
-- [ ] Open the PR with the side-by-side shots, the deviations D1-D4, D9, D10, and the checks run.
+- [ ] Open the PR with the side-by-side shots, the deviations D1-D4 and D9-D12, and the checks run.
 
 ---
 
