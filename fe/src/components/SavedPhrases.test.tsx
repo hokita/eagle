@@ -65,11 +65,11 @@ describe('SavedPhrases', () => {
     expect(screen.getByText('1 saved phrase · newest first')).toBeInTheDocument()
   })
 
-  it('does not show a Phrases link to the page it is on', async () => {
+  it('marks the Phrases link as the current page', async () => {
     mockApi.listPhrases.mockResolvedValue({ phrases: [minimum] })
     render(<SavedPhrases user={fakeUser} />)
     await screen.findByRole('heading', { name: 'to a minimum' })
-    expect(screen.queryByRole('link', { name: 'Phrases' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Phrases' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Mistakes' })).toBeInTheDocument()
   })
 

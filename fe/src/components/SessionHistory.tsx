@@ -78,7 +78,7 @@ export default function SessionHistory({ user }: Props) {
   return (
     <div className="min-h-screen p-4">
       <div className="max-w-2xl mx-auto">
-        <AppHeader user={user} onOpenSettings={() => setSettingsOpen(true)} />
+        <AppHeader user={user} onOpenSettings={() => setSettingsOpen(true)} current="discussion" />
         <h2 className="mb-4 text-lg font-bold text-foreground">Discussion History</h2>
 
         {error ? (
@@ -120,7 +120,7 @@ export default function SessionHistory({ user }: Props) {
                       type="button"
                       onClick={() => toggle(session.id)}
                       aria-label={session.question_en}
-                      className="w-full px-1 text-left"
+                      className="w-full text-left"
                     >
                       {meta}
                     </button>

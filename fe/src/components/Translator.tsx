@@ -274,7 +274,7 @@ export default function Translator({ user }: Props) {
               )}
             </div>
 
-            <div className="sticky bottom-0 pb-4 pt-3">
+            <div className="sticky bottom-0 bg-background pb-4 pt-3">
               {actionError && (
                 <p role="alert" className="mb-2 rounded-md border border-destructive-subtle-border bg-destructive-subtle px-3 py-2 text-sm text-destructive-subtle-foreground">
                   {actionError}

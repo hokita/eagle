@@ -257,11 +257,11 @@ describe('Mistakes', () => {
 })
 
 describe('header and settings', () => {
-  it('renders the shared header without a link back to itself', async () => {
+  it('renders the shared header with Mistakes marked as the current page', async () => {
     await renderWithMistakes()
 
     expect(screen.getByRole('link', { name: 'Eagle' })).toHaveAttribute('href', '/')
-    expect(screen.queryByRole('link', { name: 'Mistakes' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Mistakes' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('has no inline language toggle inside the insight card', async () => {

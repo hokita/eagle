@@ -120,7 +120,7 @@ export default function DiscussionSession({ user }: Props) {
         <AppHeader
           user={user}
           onOpenSettings={() => setSettingsOpen(true)}
-          showDiscussionLink={false}
+          current="discussion"
         />
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold text-foreground">Discussion</h2>

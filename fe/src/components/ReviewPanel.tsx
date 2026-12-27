@@ -43,7 +43,7 @@ interface ReviewPanelProps {
 
 const MAX_QUESTION_LENGTH = 500
 
-const PANEL = 'rounded-lg border border-border bg-muted p-3 text-sm'
+const SECTION = 'space-y-1 text-sm'
 
 const ROW = 'rounded-md border py-1 pr-2 pl-7 -indent-5'
 const ICON = 'mr-1.5 inline-block h-3.5 w-3.5 align-[-0.15em]'
@@ -165,7 +165,7 @@ export default function ReviewPanel({
 
   return (
     <Card>
-      <CardContent className="space-y-3 p-5">
+      <CardContent className="space-y-4 p-5">
         <div
           className={
             correct
@@ -177,7 +177,7 @@ export default function ReviewPanel({
           {correct ? 'Correct! Well done!' : 'Not quite right. Try again!'}
         </div>
 
-        <div className={PANEL}>
+        <div className={SECTION}>
           {!correct && (
             <>
               <div className={`${SECTION_LABEL} mb-1`}>You wrote</div>
@@ -199,7 +199,7 @@ export default function ReviewPanel({
         </div>
 
         {!correct && (
-          <div className={PANEL}>
+          <div className={SECTION}>
             <div className={SECTION_LABEL}>Explanation</div>
             {explainIdle && (
               <Button variant="outline" size="sm" onClick={onExplain}>
@@ -230,7 +230,7 @@ export default function ReviewPanel({
         )}
 
         {histories.length > 0 && (
-          <div className={PANEL}>
+          <div className={SECTION}>
             <div className={SECTION_LABEL}>Previous attempts ({histories.length})</div>
             <ul className="space-y-1.5">
               {historyDiffs.map(({ id, words }) => (

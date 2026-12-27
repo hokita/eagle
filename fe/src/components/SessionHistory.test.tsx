@@ -46,6 +46,13 @@ beforeEach(() => {
 })
 
 describe('SessionHistory', () => {
+  it('marks the Discussion link as the current page', async () => {
+    vi.mocked(api.listDiscussionSessions).mockResolvedValue({ sessions: [summary] })
+    render(<SessionHistory user={user} />)
+    await screen.findByText('Who is responsible?')
+    expect(screen.getByRole('link', { name: 'Discussion' })).toHaveAttribute('aria-current', 'page')
+  })
+
   it('lists completed sessions', async () => {
     vi.mocked(api.listDiscussionSessions).mockResolvedValue({ sessions: [summary] })
     render(<SessionHistory user={user} />)

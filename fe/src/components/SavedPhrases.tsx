@@ -155,7 +155,7 @@ export default function SavedPhrases({ user }: Props) {
         <AppHeader
           user={user}
           onOpenSettings={() => setSettingsOpen(true)}
-          showPhrasesLink={false}
+          current="phrases"
         />
         <h2 className="mb-1 text-lg font-bold text-foreground">Phrases</h2>
 

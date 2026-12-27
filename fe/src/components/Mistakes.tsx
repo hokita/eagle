@@ -103,7 +103,7 @@ export default function Mistakes({ user }: Props) {
   return (
     <div className="min-h-screen p-4">
       <div className="max-w-2xl mx-auto">
-        <AppHeader user={user} onOpenSettings={() => setSettingsOpen(true)} showMistakesLink={false} />
+        <AppHeader user={user} onOpenSettings={() => setSettingsOpen(true)} current="mistakes" />
         <h2 className="mb-4 text-lg font-bold text-foreground">Mistakes</h2>
 
         {loading ? (
