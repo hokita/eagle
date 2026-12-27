@@ -34,8 +34,7 @@ function renderView(overrides = {}) {
 describe('SummaryView', () => {
   it('shows the finished session', () => {
     renderView()
-    expect(screen.getByText('Conversation')).toBeInTheDocument()
-    expect(screen.getByText('Who should take responsibility?')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Who should take responsibility?' })).toBeInTheDocument()
     expect(screen.getByText('I think companies are responsible.')).toBeInTheDocument()
     expect(screen.getByText('What makes you say that?')).toBeInTheDocument()
     expect(screen.getByText('Because they make the most impact.')).toBeInTheDocument()

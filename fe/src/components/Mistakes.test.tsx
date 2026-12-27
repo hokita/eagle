@@ -265,6 +265,27 @@ describe('Mistakes', () => {
   })
 })
 
+describe('headings', () => {
+  it('heads the list with how many sentences there are to review', async () => {
+    await renderWithMistakes()
+    expect(screen.getByRole('heading', { name: '1 sentence to review' })).toBeInTheDocument()
+  })
+
+  it('counts several sentences in the plural', async () => {
+    mockApi.listMistakes.mockResolvedValue({
+      mistakes: [oneMistake.mistakes[0], { ...oneMistake.mistakes[0], sentence_id: 2, japanese: '別の文です。' }],
+    })
+    render(<Mistakes user={fakeUser} />)
+    expect(await screen.findByRole('heading', { name: '2 sentences to review' })).toBeInTheDocument()
+  })
+
+  it('titles the insight by what to do with it', async () => {
+    await renderWithMistakes()
+    expect(screen.getByRole('heading', { name: 'What to work on' })).toBeInTheDocument()
+    expect(screen.queryByText('Weakness Insight')).not.toBeInTheDocument()
+  })
+})
+
 describe('header and settings', () => {
   it('renders the shared header with Mistakes marked as the current page', async () => {
     await renderWithMistakes()

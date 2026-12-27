@@ -39,6 +39,11 @@ interface Props {
   user: User
 }
 
+function mistakesHeading(mistakes: Mistake[] | null): string {
+  if (!mistakes || mistakes.length === 0) return 'Mistakes'
+  return mistakes.length === 1 ? '1 sentence to review' : `${mistakes.length} sentences to review`
+}
+
 export default function Mistakes({ user }: Props) {
   const { levels, language, setLevels, setLanguage } = useSettings()
   const [mistakes, setMistakes] = useState<Mistake[] | null>(null)
@@ -106,7 +111,7 @@ export default function Mistakes({ user }: Props) {
     <div className="min-h-screen p-4">
       <div className="max-w-2xl mx-auto">
         <AppHeader user={user} onOpenSettings={() => setSettingsOpen(true)} current="mistakes" />
-        <h2 className="mb-4 text-lg font-bold text-foreground">Mistakes</h2>
+        <h2 className="mb-4 text-lg font-bold text-foreground">{mistakesHeading(mistakes)}</h2>
 
         {loading ? (
           <LoadingCard label="Loading your mistakes…" />
@@ -132,7 +137,7 @@ export default function Mistakes({ user }: Props) {
             {(insightLoading || insight || insightError) && (
               <Card>
                 <CardHeader className="pb-2 flex-row items-center justify-between space-y-0">
-                  <CardTitle className="text-base">Weakness Insight</CardTitle>
+                  <CardTitle className="text-base">What to work on</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {insightLoading ? (
