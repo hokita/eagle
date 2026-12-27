@@ -17,7 +17,7 @@ export default function Transcript({ messages, refinements }: Props) {
             <span
               className={
                 message.role === 'user'
-                  ? 'inline-block rounded-lg bg-indigo-600 px-3 py-2 text-sm text-white'
+                  ? 'inline-block rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground'
                   : 'inline-block rounded-lg border border-border bg-muted px-3 py-2 text-sm text-foreground'
               }
             >
@@ -25,8 +25,8 @@ export default function Transcript({ messages, refinements }: Props) {
             </span>
             {refined !== undefined && !unchanged && (
               <div className="mt-1">
-                <span className="inline-block rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-left text-sm text-indigo-900">
-                  <span className="block text-xs font-semibold uppercase tracking-wide text-indigo-500">
+                <span className="inline-block rounded-lg border border-border bg-background px-3 py-2 text-left text-sm text-foreground">
+                  <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     More natural
                   </span>
                   {refined}
@@ -35,7 +35,7 @@ export default function Transcript({ messages, refinements }: Props) {
             )}
             {unchanged && (
               <div className="mt-1">
-                <span className="inline-block rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                <span className="inline-block rounded-md border border-success-subtle-border bg-success-subtle px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-success-subtle-foreground">
                   Already natural
                 </span>
               </div>

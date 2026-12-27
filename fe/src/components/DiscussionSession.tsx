@@ -115,7 +115,7 @@ export default function DiscussionSession({ user }: Props) {
     transcript[transcript.length - 1].role === 'user'
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className="min-h-screen p-4">
       <div className="max-w-2xl mx-auto">
         <AppHeader
           user={user}
@@ -152,7 +152,7 @@ export default function DiscussionSession({ user }: Props) {
 
         {phase === 'loading' && !error && (
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
             <p className="text-muted-foreground">Loading...</p>
           </div>
         )}
