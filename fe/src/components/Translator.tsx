@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { LoadingCard } from '@/components/ui/loading-card'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import AppHeader from './AppHeader'
+import AppShell from './AppShell'
 import SettingsSheet from './SettingsSheet'
 import QuestionCard from './QuestionCard'
 import ReviewPanel from './ReviewPanel'
@@ -190,9 +190,8 @@ export default function Translator({ user }: Props) {
   const capitalizeFirstLetter = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
   return (
-    <div className="min-h-screen p-4">
-      <div className="mx-auto max-w-2xl">
-        <AppHeader user={user} onOpenSettings={() => setSettingsOpen(true)} />
+    <AppShell user={user} current="translate" onOpenSettings={() => setSettingsOpen(true)}>
+      <div className="mx-auto max-w-2xl p-4 md:p-6">
 
         {loading ? (
           <LoadingCard label="Loading a sentence…" />
@@ -313,6 +312,6 @@ export default function Translator({ user }: Props) {
           onLanguageChange={handleLanguageChange}
         />
       </div>
-    </div>
+    </AppShell>
   )
 }

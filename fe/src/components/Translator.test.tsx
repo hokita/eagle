@@ -194,7 +194,7 @@ describe('answering phase', () => {
 })
 
 describe('settings', () => {
-  it('opens the settings sheet from the header gear', async () => {
+  it('opens the settings sheet from the Settings button', async () => {
     await renderAndLoad()
 
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
@@ -262,10 +262,15 @@ describe('settings', () => {
   })
 })
 
-describe('header', () => {
+describe('navigation', () => {
   it('links to the mistakes page', async () => {
     await renderAndLoad()
     expect(screen.getByRole('link', { name: 'Mistakes' })).toHaveAttribute('href', '/mistakes')
+  })
+
+  it('marks Translate as the current page', async () => {
+    await renderAndLoad()
+    expect(screen.getByRole('link', { name: 'Translate' })).toHaveAttribute('aria-current', 'page')
   })
 })
 

@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { User } from 'firebase/auth'
 
@@ -194,7 +194,7 @@ describe('DiscussionSession', () => {
 
   it('links to the discussion history from the page header', async () => {
     await startSession()
-    expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute(
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'History' })).toHaveAttribute(
       'href',
       '/discussion/history'
     )

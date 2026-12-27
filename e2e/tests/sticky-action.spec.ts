@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { signInAndGetSentence } from './helpers'
+import { boxOf, signInAndGetSentence } from './helpers'
 
 test.use({ viewport: { width: 390, height: 844 } })
 
@@ -47,4 +47,15 @@ test('the action row stays reachable when review content overflows the viewport'
   const { bottom } = await nextButton.evaluate(button => button.getBoundingClientRect())
   const viewportHeight = await page.evaluate(() => window.innerHeight)
   expect(bottom).toBeLessThanOrEqual(viewportHeight)
+})
+
+test('the action row sits above the tab bar', async ({ page }) => {
+  await signInAndGetSentence(page)
+
+  await page.getByLabel('Your English translation').fill('This is definitely the wrong answer')
+  await page.getByRole('button', { name: 'Check Translation' }).click()
+
+  const next = await boxOf(page.getByRole('button', { name: 'Next Sentence' }))
+  const tabs = await boxOf(page.getByRole('navigation', { name: 'Main' }))
+  expect(next.y + next.height).toBeLessThanOrEqual(tabs.y)
 })

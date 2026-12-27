@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { User } from 'firebase/auth'
 
@@ -148,7 +148,7 @@ describe('Mistakes', () => {
     })
     render(<Mistakes user={fakeUser} />)
     await screen.findByText('You often drop articles.')
-    expect(screen.getByRole('list')).toBeInTheDocument()
+    expect(within(screen.getByRole('main')).getByRole('list')).toBeInTheDocument()
     expect(screen.getByText('Articles')).toBeInTheDocument()
     expect(screen.getByText('Articles').tagName).toBe('STRONG')
     expect(screen.queryByText(/\*\*Articles\*\*/)).not.toBeInTheDocument()
