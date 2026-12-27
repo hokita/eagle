@@ -39,7 +39,7 @@ export function Segmented({ options, value, onChange, label, className }: Segmen
       role="tablist"
       aria-label={label}
       onKeyDown={handleKeyDown}
-      className={cn('flex gap-1 rounded-lg border border-border bg-muted p-1', className)}
+      className={cn('flex gap-1 rounded-md border border-border bg-muted p-1', className)}
     >
       {options.map(option => {
         const selected = option.value === value
