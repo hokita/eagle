@@ -42,12 +42,9 @@ export default function SummaryView({
         <Button onClick={onRestart} className="flex-1">
           Next question
         </Button>
-        <Link
-          href="/discussion/history"
-          className="flex-1 rounded-md border border-border px-3 py-2 text-center text-sm text-foreground hover:bg-accent"
-        >
-          View history
-        </Link>
+        <Button asChild variant="outline" className="flex-1">
+          <Link href="/discussion/history">View history</Link>
+        </Button>
       </div>
     </div>
   )

@@ -50,7 +50,7 @@ const ICON = 'mr-1.5 inline-block h-3.5 w-3.5 align-[-0.15em]'
 const WRONG = `${ROW} border-destructive-subtle-border bg-destructive-subtle text-destructive-subtle-foreground`
 const RIGHT = `${ROW} border-success-subtle-border bg-success-subtle text-success-subtle-foreground`
 
-const CHANGED = 'rounded-sm px-0.5 font-bold text-inherit'
+const CHANGED = 'rounded-md px-0.5 font-bold text-inherit'
 const WRONG_WORD = `${CHANGED} bg-destructive-subtle-border`
 const RIGHT_WORD = `${CHANGED} bg-success-subtle-border`
 
@@ -99,7 +99,7 @@ function FollowUpThread({
       {followUps.map((turn, index) => (
         <div key={index} className="space-y-2">
           <div className="text-right">
-            <span className="inline-block rounded-lg bg-primary px-3 py-2 text-left text-primary-foreground">
+            <span className="inline-block rounded-md bg-primary px-3 py-2 text-left text-primary-foreground">
               {turn.question}
             </span>
           </div>

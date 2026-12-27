@@ -18,15 +18,15 @@ export default function Transcript({ messages, refinements }: Props) {
             <span
               className={
                 message.role === 'user'
-                  ? 'inline-block rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground'
-                  : 'inline-block rounded-lg border border-border bg-muted px-3 py-2 text-sm text-foreground'
+                  ? 'inline-block rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground'
+                  : 'inline-block rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground'
               }
             >
               {message.text}
             </span>
             {refined !== undefined && !unchanged && (
               <div className="mt-1">
-                <span className="inline-block rounded-lg border border-border bg-background px-3 py-2 text-left text-sm text-foreground">
+                <span className="inline-block rounded-md border border-border bg-background px-3 py-2 text-left text-sm text-foreground">
                   <span className={`block ${SECTION_LABEL}`}>
                     More natural
                   </span>
