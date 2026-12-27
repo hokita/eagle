@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { User } from 'firebase/auth'
 
@@ -170,10 +170,9 @@ describe('Mistakes', () => {
       insight: 'You often drop articles. [click here](https://evil.example/phish) ![](https://evil.example/pixel.gif)',
     })
     render(<Mistakes user={fakeUser} />)
-    const insightText = await screen.findByText(/You often drop articles\./)
-    const card = insightText.closest('.rounded-lg') as HTMLElement
-    expect(within(card).queryByRole('link')).not.toBeInTheDocument()
-    expect(within(card).queryByRole('img')).not.toBeInTheDocument()
+    await screen.findByText(/You often drop articles\./)
+    expect(screen.queryByRole('link', { name: 'click here' })).not.toBeInTheDocument()
+    expect(document.querySelector('img[src^="https://evil.example"]')).toBeNull()
   })
 
   it('shows an insight error with a working retry button', async () => {

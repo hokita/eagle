@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import ReviewPanel from './ReviewPanel'
 import { answerRow, answerRows, highlightedWords } from '@/test-helpers'
@@ -198,10 +198,9 @@ describe('explanation section', () => {
         'Prefer do-support. [click here](https://evil.example/phish) ![](https://evil.example/pixel.gif)',
     })
 
-    const explanationText = screen.getByText(/Prefer do-support\./)
-    const panel = explanationText.closest('.rounded-lg') as HTMLElement
-    expect(within(panel).queryByRole('link')).not.toBeInTheDocument()
-    expect(within(panel).queryByRole('img')).not.toBeInTheDocument()
+    expect(screen.getByText(/Prefer do-support\./)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'click here' })).not.toBeInTheDocument()
+    expect(document.querySelector('img[src^="https://evil.example"]')).toBeNull()
   })
 })
 
@@ -306,9 +305,8 @@ describe('follow-up questions', () => {
       ],
     })
 
-    const answer = screen.getByText(/^Because\./)
-    const panel = answer.closest('.rounded-lg') as HTMLElement
-    expect(within(panel).queryByRole('link')).not.toBeInTheDocument()
-    expect(within(panel).queryByRole('img')).not.toBeInTheDocument()
+    expect(screen.getByText(/^Because\./)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'click here' })).not.toBeInTheDocument()
+    expect(document.querySelector('img[src^="https://evil.example"]')).toBeNull()
   })
 })
