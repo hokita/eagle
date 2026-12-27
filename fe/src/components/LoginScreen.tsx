@@ -21,14 +21,14 @@ export default function LoginScreen() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4">
       <div className="text-center">
         <div className="flex items-center justify-center gap-2 mb-6">
           <Image src="/eagle-thumbnail.png" alt="Eagle logo" width={40} height={40} />
-          <h1 className="text-3xl font-bold text-gray-900">Eagle</h1>
+          <h1 className="text-3xl font-bold text-foreground">Eagle</h1>
         </div>
         <Button onClick={handleSignIn}>Sign in with Google</Button>
-        {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+        {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
       </div>
     </div>
   )

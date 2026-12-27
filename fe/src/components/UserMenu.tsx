@@ -58,15 +58,15 @@ export default function UserMenu({ user }: Props) {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50"
+          className="absolute right-0 mt-2 w-48 bg-card rounded-lg shadow-lg border border-border py-1 z-50"
         >
-          <div className="px-4 py-2 text-sm text-gray-700 font-medium border-b border-gray-100">
+          <div className="px-4 py-2 text-sm text-foreground font-medium border-b border-border">
             {user.displayName ?? user.email}
           </div>
           <button
             role="menuitem"
             onClick={() => signOut(auth)}
-            className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-50 cursor-pointer"
+            className="w-full text-left px-4 py-2 text-sm text-destructive hover:bg-accent cursor-pointer"
           >
             Sign out
           </button>

@@ -150,7 +150,7 @@ export default function SavedPhrases({ user }: Props) {
   const remove = (id: string) => setPhrases(prev => prev?.filter(p => p.id !== id) ?? null)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className="min-h-screen p-4">
       <div className="mx-auto max-w-2xl">
         <AppHeader
           user={user}
@@ -161,7 +161,7 @@ export default function SavedPhrases({ user }: Props) {
 
         {loading ? (
           <div className="text-center">
-            <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-indigo-600" />
+            <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-primary" />
             <p className="text-muted-foreground">Loading...</p>
           </div>
         ) : error ? (
@@ -176,7 +176,7 @@ export default function SavedPhrases({ user }: Props) {
         ) : phrases && phrases.length === 0 ? (
           <Card>
             <CardContent className="flex flex-col items-center gap-2 p-8 text-center">
-              <Bookmark className="h-6 w-6 text-indigo-600" aria-hidden="true" />
+              <Bookmark className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
               <p className="font-semibold text-foreground">No phrases yet</p>
               <p className="max-w-xs text-sm text-muted-foreground">
                 Check an answer, then use “Save a phrase” to keep the expressions you want to

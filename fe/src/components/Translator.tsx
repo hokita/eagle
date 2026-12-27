@@ -189,13 +189,13 @@ export default function Translator({ user }: Props) {
   const capitalizeFirstLetter = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className="min-h-screen p-4">
       <div className="mx-auto max-w-2xl">
         <AppHeader user={user} onOpenSettings={() => setSettingsOpen(true)} />
 
         {loading ? (
           <div className="text-center">
-            <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-indigo-600" />
+            <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-primary" />
             <p className="text-muted-foreground">Loading...</p>
           </div>
         ) : error || !currentSentence ? (
