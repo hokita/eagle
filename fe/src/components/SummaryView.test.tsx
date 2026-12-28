@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import SummaryView from './SummaryView'
 import type { Phrase } from '@/lib/api'
@@ -18,6 +18,7 @@ function renderView(overrides = {}) {
     naturalnessFixEn: 'Drop "that" after "I think", and vary how you start a turn.',
     phrases,
     question: 'Who should take responsibility?',
+    topic: 'environment',
     reflectionJa: '制度そのものを変えるべきだと思う。',
     transcript: [
       { role: 'user' as const, text: 'I think companies are responsible.' },
@@ -34,16 +35,18 @@ function renderView(overrides = {}) {
 describe('SummaryView', () => {
   it('shows the finished session', () => {
     renderView()
-    expect(screen.getByRole('heading', { name: 'Who should take responsibility?' })).toBeInTheDocument()
-    expect(screen.getByText('I think companies are responsible.')).toBeInTheDocument()
+    expect(screen.getByText('environment · finished')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Who should take responsibility?' })).toBeInTheDocument()
+    const answers = within(screen.getByRole('region', { name: 'Your 2 answers, rewritten' }))
+    expect(answers.getByText('I think companies are responsible.')).toBeInTheDocument()
+    expect(answers.getByText('Because they make the most impact.')).toBeInTheDocument()
     expect(screen.getByText('What makes you say that?')).toBeInTheDocument()
-    expect(screen.getByText('Because they make the most impact.')).toBeInTheDocument()
     expect(screen.getByText('制度そのものを変えるべきだと思う。')).toBeInTheDocument()
     expect(screen.getByText("I think it's on the companies.")).toBeInTheDocument()
     expect(screen.getByText('Because they have the biggest impact.')).toBeInTheDocument()
     expect(screen.queryByText('Natural English')).not.toBeInTheDocument()
     expect(screen.getByText('Why it sounded unnatural')).toBeInTheDocument()
-    expect(screen.getByText('How to fix it')).toBeInTheDocument()
+    expect(screen.getByText(/^Fix:/)).toBeInTheDocument()
     expect(screen.getByText('Useful phrases')).toBeInTheDocument()
     expect(screen.getByText('in the future')).toBeInTheDocument()
   })

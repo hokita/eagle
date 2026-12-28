@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { signInAndGetSentence } from './helpers'
+import { signInAndGetSentence, boxOf } from './helpers'
 
 const QUESTION =
   'Who should take more responsibility for environmental problems: individuals, companies, or governments?'
@@ -35,10 +35,16 @@ test('completes a discussion session end to end', async ({ page }) => {
   await expect(page.getByText('Natural English')).toHaveCount(0)
   await expect(page.getByText(STUB_REFINEMENT_1)).toBeVisible()
   await expect(page.getByText(STUB_REFINEMENT_3)).toBeVisible()
-  await expect(page.getByText('More natural')).toHaveCount(3)
+  const answers = page.getByRole('heading', { name: 'Your 3 answers, rewritten' })
+  await expect(answers).toBeVisible()
+  const why = page.getByRole('heading', { name: 'Why it sounded unnatural' })
+  const answersBox = await boxOf(answers)
+  const whyBox = await boxOf(why)
+  expect(whyBox.x).toBeGreaterThanOrEqual(answersBox.x + answersBox.width)
+  expect(whyBox.y).toBeLessThan(answersBox.y + answersBox.height)
   await expect(page.getByText('Why it sounded unnatural')).toBeVisible()
   await expect(page.getByText(STUB_WHY)).toBeVisible()
-  await expect(page.getByText('How to fix it')).toBeVisible()
+  await expect(page.getByText('Fix:', { exact: true })).toBeVisible()
   await expect(page.getByText(STUB_FIX)).toBeVisible()
   await expect(page.getByText('Useful phrases')).toBeVisible()
   await expect(page.getByText('take responsibility for').first()).toBeVisible()

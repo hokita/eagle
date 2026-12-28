@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { User } from 'firebase/auth'
 
@@ -40,6 +40,10 @@ const detail = {
   ],
   created_at: '2026-08-23T10:00:00Z',
 }
+
+const ANSWERS = /^Your answer/
+const answerList = () => screen.getByRole('region', { name: ANSWERS })
+const findAnswerList = () => screen.findByRole('region', { name: ANSWERS })
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -83,7 +87,7 @@ describe('SessionHistory', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Who is responsible?' }))
     await waitFor(() => expect(screen.getByText(detail.refined_messages[0])).toBeInTheDocument())
     expect(api.getDiscussionSession).toHaveBeenCalledWith('s1')
-    expect(screen.getByText('I think companies.')).toBeInTheDocument()
+    expect(within(answerList()).getByText('I think companies.')).toBeInTheDocument()
     expect(screen.getByText('制度を変えるべき。')).toBeInTheDocument()
     expect(screen.getByText('take responsibility for')).toBeInTheDocument()
     expect(screen.getByText(detail.naturalness_why_en)).toBeInTheDocument()
@@ -99,15 +103,13 @@ describe('SessionHistory', () => {
     const titles = await screen.findAllByRole('heading', { level: 3 })
     expect(titles.map(t => t.textContent)).toEqual([
       'Who is responsible?',
+      'Your answer, rewritten',
       'What you could not yet say in English',
       'Why it sounded unnatural',
       'Useful phrases',
     ])
-    expect(
-      screen.getByText('Under each of your messages: how a native speaker would say it.')
-    ).toBeInTheDocument()
-    expect(screen.getByText('More natural')).toBeInTheDocument()
-    expect(screen.getByText('How to fix it')).toBeInTheDocument()
+    expect(screen.getByText('Full conversation')).toBeInTheDocument()
+    expect(screen.getByText(/^Fix:/)).toBeInTheDocument()
 
     expect(screen.getAllByText('Who is responsible?')).toHaveLength(1)
     expect(screen.getByRole('heading', { name: 'Who is responsible?' })).toBeInTheDocument()
@@ -135,7 +137,7 @@ describe('SessionHistory', () => {
     })
     render(<SessionHistory user={user} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Who is responsible?' }))
-    expect(await screen.findByText('I think companies.')).toBeInTheDocument()
+    expect(within(await findAnswerList()).getByText('I think companies.')).toBeInTheDocument()
     expect(screen.queryByText('More natural')).not.toBeInTheDocument()
     expect(screen.queryByText('Useful phrases')).not.toBeInTheDocument()
     expect(screen.queryByText('Why it sounded unnatural')).not.toBeInTheDocument()
@@ -150,7 +152,7 @@ describe('SessionHistory', () => {
     vi.mocked(api.getDiscussionSession).mockResolvedValue(withoutRefinements)
     render(<SessionHistory user={user} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Who is responsible?' }))
-    expect(await screen.findByText('I think companies.')).toBeInTheDocument()
+    expect(within(await findAnswerList()).getByText('I think companies.')).toBeInTheDocument()
     expect(screen.getByText(detail.naturalness_why_en)).toBeInTheDocument()
     expect(screen.queryByText('More natural')).not.toBeInTheDocument()
   })

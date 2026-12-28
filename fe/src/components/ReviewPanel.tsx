@@ -103,7 +103,7 @@ function FollowUpThread({
       {followUps.map((turn, index) => (
         <div key={index} className="space-y-2">
           <div className="text-right">
-            <span className="inline-block rounded-md bg-foreground px-3 py-2 text-left text-background">
+            <span className="inline-block rounded-md bg-muted px-3 py-2 text-left text-foreground">
               {turn.question}
             </span>
           </div>
