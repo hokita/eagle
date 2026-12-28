@@ -82,6 +82,42 @@ describe('Mistakes', () => {
     expect(screen.getByText('There is no time.')).toBeInTheDocument()
   })
 
+  it('lays the mistakes out as a table of sentence, correct answer and your answers', async () => {
+    mockApi.listMistakes.mockResolvedValue({
+      mistakes: [
+        {
+          ...oneMistake.mistakes[0],
+          wrong_answers: [
+            { id: 1, incorrect_answer: 'I have no time.', created_at: '2026-01-03T00:00:00Z' },
+            { id: 2, incorrect_answer: 'There is no time.', created_at: '2026-01-01T00:00:00Z' },
+          ],
+        },
+      ],
+    })
+    render(<Mistakes user={fakeUser} />)
+    const table = await screen.findByRole('table', { name: 'Sentences to review' })
+
+    expect(within(table).getAllByRole('columnheader').map(th => th.textContent)).toEqual([
+      'Sentence',
+      'Correct',
+      'Your answers',
+    ])
+    const [sentence, correct, answers] = within(table).getAllByRole('cell')
+    expect(sentence).toHaveTextContent('時間がありません。')
+    expect(sentence).toHaveAttribute('lang', 'ja')
+    expect(correct).toHaveTextContent("I don't have time.")
+    expect(within(answers).getAllByRole('listitem').map(li => li.textContent)).toEqual([
+      'I have no time.',
+      'There is no time.',
+    ])
+  })
+
+  it('names the correct and wrong marks for screen readers', async () => {
+    await renderWithMistakes()
+    expect(screen.getByRole('img', { name: 'Correct answer' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Your answer' })).toBeInTheDocument()
+  })
+
   it('shows an empty state that leads back to practice when there are no mistakes', async () => {
     mockApi.listMistakes.mockResolvedValue({ mistakes: [] })
     render(<Mistakes user={fakeUser} />)
@@ -148,7 +184,7 @@ describe('Mistakes', () => {
     })
     render(<Mistakes user={fakeUser} />)
     await screen.findByText('You often drop articles.')
-    expect(within(screen.getByRole('main')).getByRole('list')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'What to work on' })).getByRole('list')).toBeInTheDocument()
     expect(screen.getByText('Articles')).toBeInTheDocument()
     expect(screen.getByText('Articles').tagName).toBe('STRONG')
     expect(screen.queryByText(/\*\*Articles\*\*/)).not.toBeInTheDocument()

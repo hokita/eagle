@@ -72,6 +72,16 @@ describe('SavedPhrases', () => {
     expect(screen.getByText('1 saved phrase · newest first')).toBeInTheDocument()
   })
 
+  it('lists the phrases as rows of one list, newest first', async () => {
+    mockApi.listPhrases.mockResolvedValue({
+      phrases: [minimum, { ...minimum, id: 'p2', phrase: 'on foot' }],
+    })
+    render(<SavedPhrases user={fakeUser} />)
+    const list = await screen.findByRole('list', { name: 'Saved phrases' })
+    const rows = within(list).getAllByRole('listitem').filter(li => li.parentElement === list)
+    expect(rows.map(row => within(row).getByRole('heading').textContent)).toEqual(['to a minimum', 'on foot'])
+  })
+
   it('marks the Phrases link as the current page', async () => {
     mockApi.listPhrases.mockResolvedValue({ phrases: [minimum] })
     render(<SavedPhrases user={fakeUser} />)

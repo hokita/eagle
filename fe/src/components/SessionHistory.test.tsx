@@ -80,6 +80,29 @@ describe('SessionHistory', () => {
     expect(screen.getByRole('link', { name: 'Start a discussion' })).toHaveAttribute('href', '/discussion')
   })
 
+  it('lists sessions as rows of one list', async () => {
+    vi.mocked(api.listDiscussionSessions).mockResolvedValue({
+      sessions: [summary, { ...summary, id: 's2', question_en: 'Is homework useful?' }],
+    })
+    render(<SessionHistory user={user} />)
+    const list = await screen.findByRole('list', { name: 'Past discussions' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('says whether a session is open', async () => {
+    vi.mocked(api.listDiscussionSessions).mockResolvedValue({ sessions: [summary] })
+    vi.mocked(api.getDiscussionSession).mockResolvedValue(detail)
+    render(<SessionHistory user={user} />)
+    const row = await screen.findByRole('button', { name: 'Who is responsible?' })
+    expect(row).toHaveAttribute('aria-expanded', 'false')
+
+    fireEvent.click(row)
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Who is responsible?' })).toHaveAttribute('aria-expanded', 'true')
+    )
+  })
+
   it('expands a session inline with its details', async () => {
     vi.mocked(api.listDiscussionSessions).mockResolvedValue({ sessions: [summary] })
     vi.mocked(api.getDiscussionSession).mockResolvedValue(detail)
