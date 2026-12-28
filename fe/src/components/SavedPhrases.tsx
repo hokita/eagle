@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react'
 import type { User } from 'firebase/auth'
 import { Bookmark } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { LoadingCard } from '@/components/ui/loading-card'
+import { Section } from '@/components/ui/section'
+import { LoadingSection } from '@/components/ui/loading-section'
 import { EmptyState } from '@/components/ui/empty-state'
 import AppShell from './AppShell'
 import SettingsSheet from './SettingsSheet'
@@ -58,67 +58,65 @@ function PhraseCard({ phrase, onUpdated, onDeleted }: CardProps) {
   }
 
   return (
-    <Card>
-      <CardContent className="space-y-2 p-4">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-base font-bold text-foreground">{phrase.phrase}</h3>
-          {!confirming && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setConfirming(true)}
-              aria-label={`Delete ${phrase.phrase}`}
-            >
-              Delete
-            </Button>
-          )}
+    <Section className="space-y-2">
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="text-base font-bold text-foreground">{phrase.phrase}</h3>
+        {!confirming && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setConfirming(true)}
+            aria-label={`Delete ${phrase.phrase}`}
+          >
+            Delete
+          </Button>
+        )}
+      </div>
+
+      {confirming && (
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-destructive-subtle-border bg-destructive-subtle px-3 py-2 text-sm text-destructive-subtle-foreground">
+          <span>Delete this phrase?</span>
+          <Button variant="destructive" size="sm" onClick={remove} disabled={deleting}>
+            {deleting ? 'Deleting…' : 'Delete'}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setConfirming(false)}
+            disabled={deleting}
+          >
+            Cancel
+          </Button>
         </div>
+      )}
 
-        {confirming && (
-          <div className="flex flex-wrap items-center gap-2 rounded-md border border-destructive-subtle-border bg-destructive-subtle px-3 py-2 text-sm text-destructive-subtle-foreground">
-            <span>Delete this phrase?</span>
-            <Button variant="destructive" size="sm" onClick={remove} disabled={deleting}>
-              {deleting ? 'Deleting…' : 'Delete'}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setConfirming(false)}
-              disabled={deleting}
-            >
-              Cancel
-            </Button>
+      {written ? (
+        <>
+          <p className="text-sm text-muted-foreground">{phrase.meaning}</p>
+          <div className="space-y-1.5 border-t border-border pt-2">
+            <div className={SECTION_LABEL}>Examples</div>
+            <ul className="space-y-1.5" aria-label={`Examples for ${phrase.phrase}`}>
+              {phrase.examples.map((example, index) => (
+                <li
+                  key={index}
+                  className="rounded-md bg-muted px-3 py-1.5 text-sm text-foreground"
+                >
+                  {example}
+                </li>
+              ))}
+            </ul>
           </div>
-        )}
+        </>
+      ) : (
+        !rewriting && <p className="text-sm text-muted-foreground">No meaning yet.</p>
+      )}
 
-        {written ? (
-          <>
-            <p className="text-sm text-muted-foreground">{phrase.meaning}</p>
-            <div className="space-y-1.5 border-t border-border pt-2">
-              <div className={SECTION_LABEL}>Examples</div>
-              <ul className="space-y-1.5" aria-label={`Examples for ${phrase.phrase}`}>
-                {phrase.examples.map((example, index) => (
-                  <li
-                    key={index}
-                    className="rounded-md bg-muted px-3 py-1.5 text-sm text-foreground"
-                  >
-                    {example}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </>
-        ) : (
-          !rewriting && <p className="text-sm text-muted-foreground">No meaning yet.</p>
-        )}
-
-        {rewriting && <p className="text-sm text-muted-foreground">Writing…</p>}
-        {error && <p className="text-sm text-destructive">{error}</p>}
-        <Button variant="outline" size="sm" onClick={rewrite} disabled={rewriting || deleting}>
-          {written ? 'New examples' : 'Write meaning'}
-        </Button>
-      </CardContent>
-    </Card>
+      {rewriting && <p className="text-sm text-muted-foreground">Writing…</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
+      <Button variant="outline" size="sm" onClick={rewrite} disabled={rewriting || deleting}>
+        {written ? 'New examples' : 'Write meaning'}
+      </Button>
+    </Section>
   )
 }
 
@@ -153,19 +151,17 @@ export default function SavedPhrases({ user }: Props) {
   return (
     <AppShell user={user} current="phrases" onOpenSettings={() => setSettingsOpen(true)}>
       <div className="mx-auto max-w-2xl p-4 md:p-6">
-        <h2 className="mb-1 text-lg font-bold text-foreground">Phrases</h2>
+        <h2 className="mb-1 text-xl font-bold text-foreground">Phrases</h2>
 
         {loading ? (
-          <LoadingCard label="Loading your phrases…" />
+          <LoadingSection label="Loading your phrases…" />
         ) : error ? (
-          <Card>
-            <CardContent className="space-y-4 p-5">
-              <p className="text-destructive">{error}</p>
-              <Button onClick={load} className="w-full">
-                Try Again
-              </Button>
-            </CardContent>
-          </Card>
+          <Section className="space-y-4">
+            <p className="text-destructive">{error}</p>
+            <Button onClick={load} className="w-full">
+              Try Again
+            </Button>
+          </Section>
         ) : phrases && phrases.length === 0 ? (
           <EmptyState
             icon={Bookmark}
@@ -179,7 +175,7 @@ export default function SavedPhrases({ user }: Props) {
             <p className="mb-3 text-sm text-muted-foreground">
               {phrases?.length} saved {phrases?.length === 1 ? 'phrase' : 'phrases'} · newest first
             </p>
-            <div className="space-y-3">
+            <div className="space-y-5">
               {phrases?.map(phrase => (
                 <PhraseCard
                   key={phrase.id}

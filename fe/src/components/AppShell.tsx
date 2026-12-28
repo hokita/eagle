@@ -56,13 +56,13 @@ const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
 const NAV_LINK = [
-  'flex h-16 flex-col items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground',
+  'flex h-16 flex-col items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground',
   'md:h-auto md:flex-row md:justify-start md:gap-3 md:rounded-md md:px-3 md:py-2 md:text-sm md:hover:bg-accent',
-  'aria-[current=page]:font-medium aria-[current=page]:text-foreground md:aria-[current=page]:bg-accent',
+  'aria-[current=page]:font-medium aria-[current=page]:text-primary md:aria-[current=page]:bg-primary/10',
   FOCUS_RING,
 ].join(' ')
 
-const TAB_PARENT_CURRENT = 'max-md:font-medium max-md:text-foreground'
+const TAB_PARENT_CURRENT = 'max-md:font-medium max-md:text-primary'
 
 function ShellNavLink({ item, current }: { item: NavItem; current: ShellSection }) {
   const Icon = item.icon
@@ -89,7 +89,7 @@ function ShellNav({ current }: { current: ShellSection }) {
       <div className="flex md:block md:space-y-6">
         {NAV_GROUPS.map(group => (
           <div key={group.id} className="contents md:block">
-            <p id={group.id} className="hidden px-3 pb-2 text-xs font-semibold text-muted-foreground md:block">
+            <p id={group.id} className="hidden px-3 pb-2 text-sm font-semibold text-muted-foreground md:block">
               {group.label}
             </p>
             <ul aria-labelledby={group.id} className="contents md:block md:space-y-1">

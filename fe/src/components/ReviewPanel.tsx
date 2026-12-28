@@ -3,7 +3,7 @@
 import { Fragment, useMemo, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { Check, CheckCircle, X, XCircle } from 'lucide-react'
-import { Card, CardContent } from '@/components/ui/card'
+import { Section } from '@/components/ui/section'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import type { AnswerHistory, FollowUpTurn } from '@/lib/api'
@@ -99,7 +99,7 @@ function FollowUpThread({
       {followUps.map((turn, index) => (
         <div key={index} className="space-y-2">
           <div className="text-right">
-            <span className="inline-block rounded-md bg-primary px-3 py-2 text-left text-primary-foreground">
+            <span className="inline-block rounded-md bg-foreground px-3 py-2 text-left text-background">
               {turn.question}
             </span>
           </div>
@@ -164,85 +164,83 @@ export default function ReviewPanel({
   )
 
   return (
-    <Card>
-      <CardContent className="space-y-4 p-5">
-        <div
-          className={
-            correct
-              ? 'inline-flex items-center gap-1.5 rounded-full border border-success-subtle-border bg-success-subtle px-3 py-1 text-sm font-semibold text-success-subtle-foreground'
-              : 'inline-flex items-center gap-1.5 rounded-full border border-destructive-subtle-border bg-destructive-subtle px-3 py-1 text-sm font-semibold text-destructive-subtle-foreground'
-          }
-        >
-          {correct ? <CheckCircle className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
-          {correct ? 'Correct! Well done!' : 'Not quite right. Try again!'}
-        </div>
+    <Section className="space-y-4">
+      <div
+        className={
+          correct
+            ? 'inline-flex items-center gap-1.5 rounded-full border border-success-subtle-border bg-success-subtle px-3 py-1 text-sm font-semibold text-success-subtle-foreground'
+            : 'inline-flex items-center gap-1.5 rounded-full border border-destructive-subtle-border bg-destructive-subtle px-3 py-1 text-sm font-semibold text-destructive-subtle-foreground'
+        }
+      >
+        {correct ? <CheckCircle className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
+        {correct ? 'Correct! Well done!' : 'Not quite right. Try again!'}
+      </div>
 
-        <div className={SECTION}>
-          {!correct && (
-            <>
-              <div className={`${SECTION_LABEL} mb-1`}>You wrote</div>
-              <p className={WRONG}>
-                <X className={ICON} aria-hidden="true" />
-                <DiffSentence words={diff.user} wordClassName={WRONG_WORD} />
-              </p>
-            </>
-          )}
-          <div className={`${SECTION_LABEL} mb-1 ${correct ? '' : 'mt-2'}`}>Correct</div>
-          <p className={RIGHT}>
-            <Check className={ICON} aria-hidden="true" />
-            {correct ? (
-              correctAnswer
-            ) : (
-              <DiffSentence words={diff.correct} wordClassName={RIGHT_WORD} />
-            )}
-          </p>
-        </div>
-
+      <div className={SECTION}>
         {!correct && (
-          <div className={SECTION}>
-            <div className={SECTION_LABEL}>Explanation</div>
-            {explainIdle && (
-              <Button variant="outline" size="sm" onClick={onExplain}>
-                Explain
-              </Button>
-            )}
-            {explaining && <p className="text-muted-foreground">Explaining...</p>}
-            {!explaining && explainError && (
-              <div className="space-y-2">
-                <p className="text-destructive">{explainError}</p>
-                <Button variant="outline" size="sm" onClick={onExplain}>
-                  Try Again
-                </Button>
-              </div>
-            )}
-            {!explaining && !explainError && explanation && (
-              <div className="text-foreground">
-                <ModelMarkdown>{explanation}</ModelMarkdown>
-                <FollowUpThread
-                  followUps={followUps}
-                  asking={asking}
-                  askError={askError}
-                  onAsk={onAsk}
-                />
-              </div>
-            )}
-          </div>
+          <>
+            <div className={`${SECTION_LABEL} mb-1`}>You wrote</div>
+            <p className={WRONG}>
+              <X className={ICON} aria-hidden="true" />
+              <DiffSentence words={diff.user} wordClassName={WRONG_WORD} />
+            </p>
+          </>
         )}
+        <div className={`${SECTION_LABEL} mb-1 ${correct ? '' : 'mt-2'}`}>Correct</div>
+        <p className={RIGHT}>
+          <Check className={ICON} aria-hidden="true" />
+          {correct ? (
+            correctAnswer
+          ) : (
+            <DiffSentence words={diff.correct} wordClassName={RIGHT_WORD} />
+          )}
+        </p>
+      </div>
 
-        {histories.length > 0 && (
-          <div className={SECTION}>
-            <div className={SECTION_LABEL}>Previous attempts ({histories.length})</div>
-            <ul className="space-y-1.5">
-              {historyDiffs.map(({ id, words }) => (
-                <li key={id} className={WRONG}>
-                  <X className={ICON} aria-hidden="true" />
-                  <DiffSentence words={words} wordClassName={WRONG_WORD} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+      {!correct && (
+        <div className={SECTION}>
+          <div className={SECTION_LABEL}>Explanation</div>
+          {explainIdle && (
+            <Button variant="outline" size="sm" onClick={onExplain}>
+              Explain
+            </Button>
+          )}
+          {explaining && <p className="text-muted-foreground">Explaining...</p>}
+          {!explaining && explainError && (
+            <div className="space-y-2">
+              <p className="text-destructive">{explainError}</p>
+              <Button variant="outline" size="sm" onClick={onExplain}>
+                Try Again
+              </Button>
+            </div>
+          )}
+          {!explaining && !explainError && explanation && (
+            <div className="text-foreground">
+              <ModelMarkdown>{explanation}</ModelMarkdown>
+              <FollowUpThread
+                followUps={followUps}
+                asking={asking}
+                askError={askError}
+                onAsk={onAsk}
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {histories.length > 0 && (
+        <div className={SECTION}>
+          <div className={SECTION_LABEL}>Previous attempts ({histories.length})</div>
+          <ul className="space-y-1.5">
+            {historyDiffs.map(({ id, words }) => (
+              <li key={id} className={WRONG}>
+                <X className={ICON} aria-hidden="true" />
+                <DiffSentence words={words} wordClassName={WRONG_WORD} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Section>
   )
 }

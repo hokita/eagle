@@ -25,7 +25,7 @@ export default function LoginScreen() {
       <div className="text-center">
         <div className="flex items-center justify-center gap-2 mb-6">
           <Image src="/eagle-thumbnail.png" alt="Eagle logo" width={40} height={40} />
-          <h1 className="text-3xl font-bold text-foreground">Eagle</h1>
+          <h1 className="text-title font-bold text-foreground">Eagle</h1>
         </div>
         <Button onClick={handleSignIn}>Sign in with Google</Button>
         {error && <p className="mt-4 text-sm text-destructive">{error}</p>}

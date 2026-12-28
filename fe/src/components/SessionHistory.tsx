@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { User } from 'firebase/auth'
 import { MessagesSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { LoadingCard } from '@/components/ui/loading-card'
+import { Section } from '@/components/ui/section'
+import { LoadingSection } from '@/components/ui/loading-section'
 import { EmptyState } from '@/components/ui/empty-state'
 import AppShell from './AppShell'
 import SessionSummary from './SessionSummary'
@@ -81,19 +81,17 @@ export default function SessionHistory({ user }: Props) {
   return (
     <AppShell user={user} current="history" onOpenSettings={() => setSettingsOpen(true)}>
       <div className="mx-auto max-w-2xl p-4 md:p-6">
-        <h2 className="mb-4 text-lg font-bold text-foreground">Discussion History</h2>
+        <h2 className="mb-4 text-xl font-bold text-foreground">Discussion History</h2>
 
         {error ? (
-          <Card>
-            <CardContent className="pt-6 space-y-2">
-              <p className="text-foreground">{error}</p>
-              <Button onClick={loadSessions} className="w-full">
-                Try Again
-              </Button>
-            </CardContent>
-          </Card>
+          <Section className="space-y-2">
+            <p className="text-foreground">{error}</p>
+            <Button onClick={loadSessions} className="w-full">
+              Try Again
+            </Button>
+          </Section>
         ) : sessions === null ? (
-          <LoadingCard label="Loading your discussion history…" />
+          <LoadingSection label="Loading your discussion history…" />
         ) : sessions.length === 0 ? (
           <EmptyState
             icon={MessagesSquare}
@@ -108,7 +106,7 @@ export default function SessionHistory({ user }: Props) {
               const open = openId === session.id
               const detail = open ? details[session.id] : undefined
               const meta = (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   <span>{session.topic}</span>
                   {' · '}
                   <span>{new Date(session.created_at).toLocaleDateString()}</span>
@@ -126,29 +124,25 @@ export default function SessionHistory({ user }: Props) {
                       {meta}
                     </button>
                   ) : (
-                    <Card>
-                      <CardContent className="pt-6">
-                        <button
-                          type="button"
-                          onClick={() => toggle(session.id)}
-                          aria-label={session.question_en}
-                          className="w-full text-left"
-                        >
-                          <p className="font-semibold text-foreground">{session.question_en}</p>
-                          {meta}
-                        </button>
-                      </CardContent>
-                    </Card>
+                    <Section>
+                      <button
+                        type="button"
+                        onClick={() => toggle(session.id)}
+                        aria-label={session.question_en}
+                        className="w-full text-left"
+                      >
+                        <p className="font-semibold text-foreground">{session.question_en}</p>
+                        {meta}
+                      </button>
+                    </Section>
                   )}
                   {open && detailErrors[session.id] && (
-                    <Card>
-                      <CardContent className="pt-6 space-y-2 text-sm">
-                        <p className="text-foreground">Couldn&apos;t load this session. Try again.</p>
-                        <Button onClick={() => fetchDetail(session.id)} className="w-full">
-                          Try Again
-                        </Button>
-                      </CardContent>
-                    </Card>
+                    <Section className="space-y-2 text-sm">
+                      <p className="text-foreground">Couldn&apos;t load this session. Try again.</p>
+                      <Button onClick={() => fetchDetail(session.id)} className="w-full">
+                        Try Again
+                      </Button>
+                    </Section>
                   )}
                   {detail && (
                     <SessionSummary

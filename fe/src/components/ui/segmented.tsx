@@ -57,7 +57,7 @@ export function Segmented({ options, value, onChange, label, className }: Segmen
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(option.value)}
             className={cn(
-              'flex-1 rounded-md px-2 py-1.5 text-xs transition-colors',
+              'flex-1 rounded-md px-2 py-1.5 text-sm transition-colors',
               selected
                 ? 'bg-card font-semibold text-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground'

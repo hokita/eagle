@@ -30,6 +30,11 @@ function renderCard(overrides = {}) {
 }
 
 describe('QuestionCard', () => {
+  it('marks the sentence as Japanese so it is read and wrapped as Japanese', () => {
+    renderCard()
+    expect(screen.getByText(sentence.japanese)).toHaveAttribute('lang', 'ja')
+  })
+
   it('shows the japanese sentence', () => {
     renderCard()
     expect(screen.getByText('時間がありません。')).toBeInTheDocument()
