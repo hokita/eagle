@@ -16,8 +16,8 @@
 |---|---|---|
 | 1 App shell | #78 | merged (85a0b50) |
 | 2 Tokens and sections | #79 | merged (5e101ec) |
-| 3 Translate two-pane | | in review |
-| 4 Discussion summary and history detail | | |
+| 3 Translate two-pane | #80 | merged (84a5eb7) |
+| 4 Discussion summary and history detail | | in review |
 | 5 Review lists | | |
 | 6 Login, settings, loading | | |
 
@@ -208,13 +208,24 @@ Tests written before Task 1.1's code lands fail on main; run them there first to
 
 ## Step 4: Discussion summary and history detail (PR 4)
 
-**Files:** `SummaryView.tsx`, `SessionSummary.tsx`, `Transcript.tsx`, `ChatTranscript.tsx`, `PhraseList.tsx`, `SessionHistory.tsx`, tests; `e2e/tests/discussion.spec.ts`.
+**Files:** `SessionSummary.tsx` (shared by the summary screen and history detail, as #34 set up), `SummaryView.tsx`, `DiscussionSession.tsx`, `SessionHistory.tsx`, `Transcript.tsx`, `ReviewPanel.tsx` (question bubble), `Translator.tsx` and new `ui/action-bar.tsx` (the sticky action row, now shared), tests; `e2e/tests/discussion.spec.ts`.
 
-**Layout:** eyebrow `{topic} · finished`, the question as the page `h2`. At `lg`, left: "Your N answers, rewritten" (each user message with its refinement under it), then "What you wanted to say" (reflection). Right: "Why it sounded unnatural" (why, then "Fix:" line), "N phrases to keep" (phrase, meaning, example), then Next question (primary) and View history (outline). The full chat transcript stays reachable on history detail. Below `lg`: one column, actions sticky above the tab bar.
+**Layout:** `SessionSummary` is a container (`@container`): two columns once it is at least 42rem wide (`@2xl`), otherwise one. On the summary screen (widened to `max-w-6xl` from `lg`) that is two columns at 1024px and up. History keeps its `max-w-2xl` list, so detail stays one column there until step 5. Left: Your N answers, rewritten; What you could not yet say in English; Full conversation (closed `<details>`). Right: Why it sounded unnatural (why, then "Fix: …"); Useful phrases; actions.
 
-- [ ] Failing tests first for headings and order in `SessionSummary.test.tsx` and `SummaryView.test.tsx`.
-- [ ] `discussion.spec.ts:48` asserts the heading "Discussion History": keep that heading unless a test-first commit changes both.
-- [ ] Shots: conversation, summary, history list, history detail.
+| # | Plan or page said | Built | Why | Trade-off |
+|---|---|---|---|---|
+| U1 | Page: "What you wanted to say" | Keeps "What you could not yet say in English" | Chosen in #76; the rule is to keep #71-77 decisions | Differs from the page |
+| U2 | Page: "2 phrases to keep" | Keeps "Useful phrases" | #76 reviewed it and left it, as it already says what follows | No count |
+| U3 | Page: summary without the conversation | Full conversation behind a closed disclosure, on both screens | #34 added the conversation so the rewrite can be read against it; the answers list keeps that comparison, the disclosure keeps the coach's turns | One more control |
+| U4 | Plan: transcript only on history detail | Same shape on both screens | #34/#36: one shape for a finished session | — |
+| U5 | (not on page) | "Your answer, rewritten" for one answer; "Your N answers" with no rewrites (older sessions) | The heading must not claim rewrites that are not there | — |
+| U6 | Page: rewrite in green only | Green plus a screen-reader-only "More natural:" prefix | The colour alone carries no meaning to a screen reader | — |
+| U7 | Page (phone): "History" button | "View history" | Kept from main, where #77 made it an outline button; e2e uses the label | Wider than the page |
+| U8 | (step 3 T5) | Your messages are grey pills on the right, the coach's turns plain text on the left, in Discussion and in Translate's follow-ups | The page's follow-up thread on Translate; one bubble design app-wide (#34) | — |
+| U9 | Page: topic capitalised ("Environment") | Topic as stored ("environment") | History's meta line shows it the same way | Lower case |
+
+- [x] Failing tests first: `SessionSummary.test.tsx` (heading level and once, eyebrow, answers with rewrites and no coach turns, already natural, singular, no rewrites, disclosure closed with coach turns, Fix line, order, actions, empty sections); `SummaryView.test.tsx` (eyebrow, h2, Fix); `SessionHistory.test.tsx` (heading order); `discussion.spec.ts` (Why to the right of the answers at 1280px; failed on main).
+- [x] Shots: conversation in progress, summary, summary with the conversation open, history, history detail, Translate follow-up, at 1280 and 390px (820px for screens shoot.cjs covers).
 
 ## Step 5: Review lists (PR 5)
 
