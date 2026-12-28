@@ -55,11 +55,14 @@ const TAB_PARENT: Partial<Record<ShellSection, ShellSection>> = { history: 'disc
 const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
+const FOCUS_RING_INSIDE_SCREEN_EDGE = `${FOCUS_RING} focus-visible:ring-inset`
+
 const NAV_LINK = [
   'flex h-16 flex-col items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground',
   'md:h-auto md:flex-row md:justify-start md:gap-3 md:rounded-md md:px-3 md:py-2 md:text-sm md:hover:bg-accent',
   'aria-[current=page]:font-medium aria-[current=page]:text-primary md:aria-[current=page]:bg-primary/10',
   FOCUS_RING,
+  'max-md:focus-visible:ring-inset',
 ].join(' ')
 
 const TAB_PARENT_CURRENT = 'max-md:font-medium max-md:text-primary'
@@ -122,7 +125,7 @@ export default function AppShell({ user, current, onOpenSettings, children }: Ap
       <div className="contents md:col-start-1 md:row-span-3 md:row-start-1 md:flex md:min-h-0 md:flex-col md:border-r md:border-border">
         <Link
           href="/"
-          className={`col-start-1 row-start-1 flex h-14 items-center border-b border-border px-4 md:h-auto md:border-b-0 md:px-6 md:pt-6 md:pb-2 ${FOCUS_RING}`}
+          className={`col-start-1 row-start-1 flex h-14 items-center border-b border-border px-4 md:h-auto md:border-b-0 md:px-6 md:pt-6 md:pb-2 ${FOCUS_RING_INSIDE_SCREEN_EDGE}`}
         >
           <h1 className="text-xl font-bold text-foreground">Eagle</h1>
         </Link>
