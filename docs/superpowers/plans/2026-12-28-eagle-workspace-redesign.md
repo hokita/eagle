@@ -18,8 +18,8 @@
 | 2 Tokens and sections | #79 | merged (5e101ec) |
 | 3 Translate two-pane | #80 | merged (84a5eb7) |
 | 4 Discussion summary and history detail | #81 | merged (9535aa8) |
-| 5 Review lists | | in review |
-| 6 Login, settings, loading | | |
+| 5 Review lists | #82 | merged (9b14aef) |
+| 6 Login, settings, loading | | in review |
 
 One PR per step, each reverting cleanly. Nothing in the API, Firestore data, auth or routes changes.
 
@@ -249,9 +249,18 @@ Tests written before Task 1.1's code lands fail on main; run them there first to
 
 ## Step 6: Login, settings, loading (PR 6)
 
-**Files:** `LoginScreen.tsx`, `SettingsSheet.tsx`, `ui/sheet.tsx`, `ui/segmented.tsx`, `ui/loading-card.tsx`, tests.
+**Files:** `LoginScreen.tsx`, `SettingsSheet.tsx`, `ui/sheet.tsx`, new `ui/loading-rows.tsx`, `Mistakes.tsx`, `SavedPhrases.tsx`, `SessionHistory.tsx`, `Translator.tsx`, their tests; `e2e/tests/shell.spec.ts`.
 
-- Login and the settings sheet use step 2's tokens, type scale and section primitive.
-- Loading: one static placeholder per screen shaped like the final panes (left prompt block and right feedback block on Translate at `lg`), keeping #75's no-pulse rule (D7).
-- [ ] Failing tests first where markup or copy changes (`LoginScreen.test.tsx`, `SettingsSheet.test.tsx`, a loading test per screen asserting `role="status"` and its label).
-- [ ] Shots: login, settings, each screen's loading state.
+- Settings: "Sentence levels" and "AI language" are `Section`s (regions named by an h3, rule between them) instead of small grey labels. From `md` the sheet is a centred dialog (`max-w-md`); on phone it stays a bottom sheet. Radius `rounded-md`, the app's one radius, instead of `rounded-t-2xl`.
+- Loading: Mistakes, Phrases and History show `LoadingRows`, three ruled placeholder rows (three bars per row for the Mistakes table from `md`), under the page heading. Translate keeps its correction hint in the right pane at `lg` while the sentence loads, so the pane doesn't appear later. All static (D7).
+- Login: the sign-in error is announced (`role="alert"`).
+
+| # | Plan or page said | Built | Why | Trade-off |
+|---|---|---|---|---|
+| L1 | Plan: login uses step 2's tokens | Layout unchanged; only the error is announced | It already uses `text-title`, the primary `Button` and the logo (D9); the page shows nothing new for login | — |
+| L2 | Plan: settings sheet restyled | Centred dialog from `md`, bottom sheet below | A full-width sheet docked to the bottom of a 1280px screen sat far from the rail's settings button and stretched short controls | The dialog covers the middle of the page on desktop |
+| L3 | Plan: one placeholder per screen shaped like the final panes | Lists: `LoadingRows`; Translate: existing placeholder plus the hint pane; Discussion keeps `LoadingSection` | Discussion's question view is one column, so the current placeholder already matches it | — |
+
+- [x] Failing tests first: `LoadingRows` (status label, three rows, one bar per column, shapes hidden); Mistakes loading has three columns; Translate shows the hint while loading; settings sections are regions; login error is an alert; `shell.spec.ts` settings dialog centred at 1280px (failed on main).
+- [x] Shots: login, settings, each list's loading state and Translate loading, at 1280, 820 and 390px.
+
