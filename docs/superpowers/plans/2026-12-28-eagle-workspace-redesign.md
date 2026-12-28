@@ -15,8 +15,8 @@
 | Step | PR | State |
 |---|---|---|
 | 1 App shell | #78 | merged (85a0b50) |
-| 2 Tokens and sections | | in review |
-| 3 Translate two-pane | | |
+| 2 Tokens and sections | #79 | merged (5e101ec) |
+| 3 Translate two-pane | | in review |
 | 4 Discussion summary and history detail | | |
 | 5 Review lists | | |
 | 6 Login, settings, loading | | |
@@ -184,14 +184,27 @@ Tests written before Task 1.1's code lands fail on main; run them there first to
 
 ## Step 3: Translate two-pane (PR 3)
 
-**Files:** `fe/src/components/Translator.tsx` (split if it passes ~400 lines), `QuestionCard.tsx` (becomes a prompt header: eyebrow `Translate into English · Level {levelSummary}`, large Japanese sentence, read-aloud button, `Correct n · Incorrect n`), `ReviewPanel.tsx`, `SavePhraseForm.tsx`, their tests.
+**Files:** `Translator.tsx`, `QuestionCard.tsx`, `ReviewPanel.tsx`, `SavePhraseForm.tsx`, `lib/useSettings.ts` (`levelSummary` deleted), their tests; e2e copy in 7 specs and `e2e/tests/translate-layout.spec.ts`.
 
-**Layout:** at `lg` a two-column grid inside `main`: left = prompt and answer; right = before checking, the hint "Check your translation to see the correction, an explanation and your earlier attempts here."; after checking, verdict ("Not quite: N words differ" / correct), You wrote / Correct diff, Why (explanation, follow-up thread and ask box), earlier attempts, save phrase, then the action row (Next sentence as the one primary, Report as ghost). Below `lg`: one column in that order, with the action row sticky above the tab bar.
+**Layout:** from `lg` (1024px) the page is a two-column grid. Left: eyebrow `Translate into English · Level {sentence.level}`, the sentence, read aloud, `Correct n  Incorrect n`, the answer box, and Check translation. Right: before checking, a hint (lg only); after checking, the verdict, You wrote / Correct, Why, Your earlier attempts, Save a phrase from this sentence, then Next sentence + Report a problem. Below `lg` the same order in one column; each phase's action row is sticky.
 
-- [ ] Failing tests first in `Translator.test.tsx` / `ReviewPanel.test.tsx` for each changed string and order (verdict copy with the differing-word count from `diffWords`, eyebrow text, the hint before checking).
-- [ ] Keep: explain, follow-up (max 5 turns of history), save phrase, report, read aloud, Ctrl+Enter to check, capitalising on blur.
-- [ ] e2e: `incorrect-explain.spec.ts`, `correct-answer.spec.ts`, `report-next.spec.ts`, `sticky-action.spec.ts` keep passing; update copy they assert (e.g. "Not quite right. Try again!") in the same commit as the copy change, test first.
-- [ ] Shots: translate, incorrect, explain with follow-up, correct, at desktop, tablet, phone.
+| # | Plan or page said | Built | Why | Trade-off |
+|---|---|---|---|---|
+| T1 | Plan: eyebrow `Level {levelSummary}` | `Level {sentence.level}`, as the page shows; the `Level: All` filter summary is gone | The page's "Level 2" is the sentence's level, which the learner did not see before | The selected levels are now visible only in Settings |
+| T2 | Page: verdict for a wrong answer only | `Correct` for a right one, with the answer and no second "Correct" label | The page has no correct state | — |
+| T3 | Page: "Not quite: 2 words differ" | Count = the larger of the differing words on either side; plain "Not quite" when `diffWords` gives up (over 300 words) | A missing word only shows on the correct side, an extra word only on yours | — |
+| T4 | Page: one-line ask box with Ask beside it | Textarea with Ask below; placeholder from the page | Keeps Ctrl+Enter and multi-line questions | Taller than the page |
+| T5 | Page: grey question bubble | Stays dark | Discussion bubbles are dark too; step 4 restyles both together | Differs from the page until step 4 |
+| T6 | Page (phone): "Report" | "Report a problem" everywhere | Names the action; fits at 390px | — |
+| T7 | Page: hint beside the answer | Hint from `lg` only | In one column it would sit below Check translation and add nothing | — |
+| T8 | Page: answer box stays after checking | Read-only, grey, no resize handle; Ctrl+Enter and capitalise-on-blur off once checked | Otherwise Ctrl+Enter checks again and blur rewrites "You wrote" | — |
+| T9 | Page: wrong words struck through | Struck through and highlighted | The strike tells wrong from right without colour | — |
+| T10 | Page: explanation already shown | Explain button kept | Main asks for the explanation on demand (one model call per press) | One extra tap |
+
+- [x] Failing tests first: ReviewPanel verdict (1 word, 2 words, no count, Correct), section order and titles; QuestionCard eyebrow and counters; SavePhraseForm region name and button; Translator hint, placeholder, read-only answer, no second check on Ctrl+Enter, no rewrite on blur; `translate-layout.spec.ts` (beside at 1280px, Next sentence on screen at 1280×800, stacked at 820px; 2 of 3 failed on main).
+- [x] Kept: explain, follow-up (5 turns of history), save phrase, report, read aloud, Ctrl+Enter, capitalise on blur.
+- [x] Contrast: verdict 8.31:1 (wrong) and 7.13:1 (right) on white; struck word 5.74:1; correct word 5.88:1; read-only answer 16.44:1.
+- [x] Shots: before checking, incorrect, explain with follow-up, saved phrase, correct, loading, error at 1280, 820 and 390px.
 
 ## Step 4: Discussion summary and history detail (PR 4)
 
