@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import type { FocusEvent, ReactNode } from 'react'
 import {
   Bookmark,
   CircleX,
@@ -112,6 +112,10 @@ function ShellNav({ current }: { current: ShellSection }) {
   )
 }
 
+function keepFocusedFieldClearOfActionBar(event: FocusEvent) {
+  event.target.scrollIntoView({ block: 'nearest' })
+}
+
 interface AppShellProps {
   user: MenuUser
   current: ShellSection
@@ -149,7 +153,9 @@ export default function AppShell({ user, current, onOpenSettings, children }: Ap
         </div>
       </div>
 
-      <main className="col-span-2 row-start-2 min-h-0 overflow-y-auto scroll-pb-20 md:col-span-1 md:col-start-2 md:row-span-3 md:row-start-1">
+      <main
+        onFocus={keepFocusedFieldClearOfActionBar}
+        className="col-span-2 row-start-2 min-h-0 overflow-y-auto scroll-pb-20 md:col-span-1 md:col-start-2 md:row-span-3 md:row-start-1">
         {children}
       </main>
     </div>
