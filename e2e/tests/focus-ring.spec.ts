@@ -213,3 +213,36 @@ test.describe('every focus ring shows all four edges', () => {
     expect(await clippedRings(page, page.getByRole('menu'))).toEqual([])
   })
 })
+
+test.describe('pointer clicks near the action bar', () => {
+  test.use({ viewport: { width: 390, height: 664 } })
+
+  test('a button in the bottom 80px of a long page still takes the click', async ({ page }) => {
+    const sentence = await signInAndGetSentence(page)
+    const phrase = sentence.english.replace(/\.$/, '').split(' ').slice(0, 2).join(' ')
+    await page.getByLabel('Your English translation').fill(sentence.english)
+    await page.getByRole('button', { name: 'Check translation' }).click()
+    await page.getByLabel('Phrase', { exact: true }).fill(phrase)
+    await page.getByRole('button', { name: 'Save phrase' }).click()
+    await expect(page.getByRole('list', { name: 'Saved phrases' })).toContainText(phrase)
+    await openNav(page, 'Phrases')
+    const deleteButton = page.getByRole('button', { name: `Delete ${phrase}` })
+    await deleteButton.evaluate((node, distanceFromBottom) => {
+      const main = node.closest('main')
+      if (!main?.firstElementChild) throw new Error('button is not inside main content')
+      const spacer = document.createElement('div')
+      spacer.style.height = '1200px'
+      main.firstElementChild.prepend(spacer)
+      main.scrollTop += node.getBoundingClientRect().bottom - (main.getBoundingClientRect().bottom - distanceFromBottom)
+    }, 30)
+
+    const pressed = await boxOf(deleteButton)
+    await page.mouse.move(pressed.x + pressed.width / 2, pressed.y + pressed.height / 2)
+    await page.mouse.down()
+    await page.mouse.up()
+
+    await expect(page.getByText('Delete this phrase?')).toBeVisible()
+    await page.getByRole('button', { name: 'Delete', exact: true }).click()
+    await expect(page.getByRole('heading', { name: phrase })).toHaveCount(0)
+  })
+})

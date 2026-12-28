@@ -113,7 +113,7 @@ function ShellNav({ current }: { current: ShellSection }) {
 }
 
 function keepFocusedFieldClearOfActionBar(event: FocusEvent) {
-  event.target.scrollIntoView({ block: 'nearest' })
+  if (event.target.matches(':focus-visible')) event.target.scrollIntoView({ block: 'nearest' })
 }
 
 interface AppShellProps {
