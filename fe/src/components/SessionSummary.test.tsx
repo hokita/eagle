@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import SessionSummary from './SessionSummary'
 import type { Phrase } from '@/lib/api'
@@ -14,6 +14,7 @@ const phrases: Phrase[] = [
 function renderSummary(overrides = {}) {
   const props = {
     question: 'Who should take responsibility?',
+    headingLevel: 3 as const,
     transcript: [
       { role: 'user' as const, text: 'I think companies are responsible.' },
       { role: 'ai' as const, text: 'What makes you say that?' },
@@ -30,69 +31,98 @@ function renderSummary(overrides = {}) {
   return props
 }
 
+function answers() {
+  return within(screen.getByRole('region', { name: /^Your .*answers?/ })).getAllByRole('listitem')
+}
+
 describe('SessionSummary', () => {
-  it('titles the conversation with its question, shown once, above the whole conversation', () => {
-    renderSummary()
-    expect(screen.getByRole('heading', { name: 'Who should take responsibility?' })).toBeInTheDocument()
+  it('heads the session with its question, once, at the level the screen asks for', () => {
+    renderSummary({ headingLevel: 2 })
+    expect(screen.getByRole('heading', { level: 2, name: 'Who should take responsibility?' })).toBeInTheDocument()
     expect(screen.getAllByText('Who should take responsibility?')).toHaveLength(1)
-    expect(screen.queryByText('Conversation')).not.toBeInTheDocument()
-    expect(screen.getByText('I think companies are responsible.')).toBeInTheDocument()
-    expect(screen.getByText('What makes you say that?')).toBeInTheDocument()
   })
 
-  it('shows the Japanese reflection', () => {
+  it('puts the eyebrow above the question when given one', () => {
+    renderSummary({ eyebrow: 'environment · finished' })
+    expect(screen.getByText('environment · finished')).toBeInTheDocument()
+  })
+
+  it('lists each of your answers with its rewrite directly under it, without the coach turns', () => {
     renderSummary()
-    expect(screen.getByRole('heading', { name: 'What you could not yet say in English' })).toBeInTheDocument()
-    expect(screen.getByText('制度そのものを変えるべきだと思う。')).toBeInTheDocument()
-    expect(
-      screen.queryByText('What you wanted to say but could not yet say in English.')
-    ).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Your 2 answers, rewritten' })).toBeInTheDocument()
+    const [first, second] = answers()
+    expect(first).toHaveTextContent("I think companies are responsible.More natural: I think it's on the companies.")
+    expect(second).toHaveTextContent('Because they make the most impact.More natural: Because they have the biggest impact.')
+    expect(answers()).toHaveLength(2)
   })
 
-  it('shows each of your messages refined, directly under it', () => {
-    renderSummary()
-    expect(
-      screen.getByText('Under each of your messages: how a native speaker would say it.')
-    ).toBeInTheDocument()
-    expect(screen.queryByText('Natural English')).not.toBeInTheDocument()
-
-    const first = screen.getByText("I think it's on the companies.")
-    const second = screen.getByText('Because they have the biggest impact.')
-    expect(first.closest('.text-right')).toHaveTextContent('I think companies are responsible.')
-    expect(second.closest('.text-right')).toHaveTextContent('Because they make the most impact.')
-    expect(first.closest('.text-right')).not.toHaveTextContent('What makes you say that?')
-    expect(screen.getAllByText('More natural')).toHaveLength(2)
-  })
-
-  it('marks a message whose refinement is unchanged as already natural', () => {
+  it('marks an answer whose rewrite is unchanged as already natural, without repeating it', () => {
     renderSummary({
       refinedMessages: ['I think companies are responsible.', 'Because they have the biggest impact.'],
     })
-    expect(screen.getAllByText('I think companies are responsible.')).toHaveLength(1)
-    expect(screen.getAllByText('More natural')).toHaveLength(1)
-    expect(screen.getByText('Because they have the biggest impact.')).toBeInTheDocument()
-    const badge = screen.getByText('Already natural')
-    expect(badge.closest('.text-right')).toHaveTextContent('I think companies are responsible.')
-    expect(badge.closest('.text-right')).not.toHaveTextContent('Because they have the biggest impact.')
+    expect(answers()[0]).toHaveTextContent(/^I think companies are responsible\.Already natural$/)
   })
 
-  it('explains why the English sounded unnatural and how to fix it', () => {
+  it('names a single answer in the singular', () => {
+    renderSummary({
+      transcript: [{ role: 'user' as const, text: 'I think companies are responsible.' }],
+      refinedMessages: ["I think it's on the companies."],
+    })
+    expect(screen.getByRole('region', { name: 'Your answer, rewritten' })).toBeInTheDocument()
+  })
+
+  it('lists the answers without claiming a rewrite when the session has none', () => {
+    renderSummary({ refinedMessages: [] })
+    expect(screen.getByRole('region', { name: 'Your 2 answers' })).toBeInTheDocument()
+    expect(answers()[0]).toHaveTextContent(/^I think companies are responsible\.$/)
+  })
+
+  it('keeps the full conversation, coach turns included, behind a disclosure', () => {
     renderSummary()
-    expect(screen.getByText('Why it sounded unnatural')).toBeInTheDocument()
+    const conversation = screen.getByText('Full conversation').closest('details')
+    expect(conversation).not.toBeNull()
+    expect(conversation).not.toHaveAttribute('open')
+    expect(conversation).toHaveTextContent('What makes you say that?')
+  })
+
+  it('shows the Japanese reflection under its own heading', () => {
+    renderSummary()
+    expect(screen.getByRole('heading', { name: 'What you could not yet say in English' })).toBeInTheDocument()
+    expect(screen.getByText('制度そのものを変えるべきだと思う。')).toBeInTheDocument()
+  })
+
+  it('explains why the English sounded unnatural, then the fix in one line', () => {
+    renderSummary()
     expect(screen.getByText('You opened every turn with "I think that".')).toBeInTheDocument()
-    expect(screen.getByText('How to fix it')).toBeInTheDocument()
-    expect(screen.getByText('Vary how you start a turn.')).toBeInTheDocument()
+    expect(screen.getByText('Vary how you start a turn.', { exact: false })).toHaveTextContent(
+      /^Fix: Vary how you start a turn\.$/
+    )
   })
 
   it('lists each phrase with its meaning and example', () => {
     renderSummary()
-    expect(screen.getByText('Useful phrases')).toBeInTheDocument()
     expect(screen.getByText('in the future')).toBeInTheDocument()
     expect(screen.getByText('at some time later than now')).toBeInTheDocument()
     expect(screen.getByText('I want to live abroad in the future.')).toBeInTheDocument()
   })
 
-  it('hides every card a session has nothing for, keeping the conversation', () => {
+  it('reads answers, then the reflection, then why, then phrases', () => {
+    renderSummary()
+    expect(screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent)).toEqual([
+      'Who should take responsibility?',
+      'Your 2 answers, rewritten',
+      'What you could not yet say in English',
+      'Why it sounded unnatural',
+      'Useful phrases',
+    ])
+  })
+
+  it('ends with the actions it is given', () => {
+    renderSummary({ actions: <button type="button">Next question</button> })
+    expect(screen.getByRole('button', { name: 'Next question' })).toBeInTheDocument()
+  })
+
+  it('hides every section a session has nothing for, keeping the answers', () => {
     renderSummary({
       reflectionJa: '',
       refinedMessages: [],
@@ -100,15 +130,10 @@ describe('SessionSummary', () => {
       naturalnessFixEn: '',
       phrases: [],
     })
-    expect(screen.queryByText('What you could not yet say in English')).not.toBeInTheDocument()
-    expect(
-      screen.queryByText('Under each of your messages: how a native speaker would say it.')
-    ).not.toBeInTheDocument()
-    expect(screen.queryByText('More natural')).not.toBeInTheDocument()
-    expect(screen.queryByText('Why it sounded unnatural')).not.toBeInTheDocument()
-    expect(screen.queryByText('How to fix it')).not.toBeInTheDocument()
-    expect(screen.queryByText('Useful phrases')).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Who should take responsibility?' })).toBeInTheDocument()
-    expect(screen.getByText('I think companies are responsible.')).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent)).toEqual([
+      'Who should take responsibility?',
+      'Your 2 answers',
+    ])
+    expect(screen.queryByText(/^Fix:/)).not.toBeInTheDocument()
   })
 })

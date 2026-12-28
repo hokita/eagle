@@ -117,16 +117,18 @@ export default function DiscussionSession({ user }: Props) {
 
   return (
     <AppShell user={user} current="discussion" onOpenSettings={() => setSettingsOpen(true)}>
-      <div className="mx-auto max-w-2xl p-4 md:p-6">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-foreground">Discussion</h2>
-          <Link
-            href="/discussion/history"
-            className="rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground md:hidden"
-          >
-            History
-          </Link>
-        </div>
+      <div className={`mx-auto max-w-2xl p-4 md:p-6 ${phase === 'summary' ? 'lg:max-w-6xl' : ''}`}>
+        {phase !== 'summary' && (
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-xl font-bold text-foreground">Discussion</h2>
+            <Link
+              href="/discussion/history"
+              className="rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground md:hidden"
+            >
+              History
+            </Link>
+          </div>
+        )}
 
         {error && (
           <Section className="mb-3 space-y-2">
@@ -164,6 +166,7 @@ export default function DiscussionSession({ user }: Props) {
         {phase === 'summary' && result && question && (
           <SummaryView
             question={question.question_en}
+            topic={question.topic}
             transcript={transcript}
             reflectionJa={reflection}
             refinedMessages={result.refined_messages ?? []}

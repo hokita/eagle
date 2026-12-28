@@ -147,6 +147,7 @@ export default function SessionHistory({ user }: Props) {
                   {detail && (
                     <SessionSummary
                       question={detail.question_en}
+                      headingLevel={3}
                       transcript={detail.transcript}
                       reflectionJa={detail.reflection_ja}
                       refinedMessages={detail.refined_messages ?? []}

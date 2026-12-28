@@ -1,10 +1,11 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import type { User } from 'firebase/auth'
 import { Button } from '@/components/ui/button'
 import { Section } from '@/components/ui/section'
 import { LoadingSection } from '@/components/ui/loading-section'
+import { ActionBar } from '@/components/ui/action-bar'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import AppShell from './AppShell'
@@ -23,19 +24,6 @@ import {
 
 interface Props {
   user: User
-}
-
-function ActionBar({ error, children }: { error: string | null; children: ReactNode }) {
-  return (
-    <div className="sticky bottom-0 bg-background pb-4 pt-3">
-      {error && (
-        <p role="alert" className="mb-2 rounded-md border border-destructive-subtle-border bg-destructive-subtle px-3 py-2 text-sm text-destructive-subtle-foreground">
-          {error}
-        </p>
-      )}
-      {children}
-    </div>
-  )
 }
 
 const MAX_FOLLOW_UP_HISTORY = 5

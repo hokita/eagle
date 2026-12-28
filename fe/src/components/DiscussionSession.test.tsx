@@ -97,7 +97,7 @@ describe('DiscussionSession', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'Finish' }))
     await waitFor(() => expect(screen.getByText(summary.refined_messages[0])).toBeInTheDocument())
-    expect(screen.getByText(summary.refined_messages[0]).closest('.text-right')).toHaveTextContent(
+    expect(screen.getByText(summary.refined_messages[0]).closest('li')).toHaveTextContent(
       'I think companies.'
     )
     expect(screen.getByText('take responsibility for')).toBeInTheDocument()
@@ -123,7 +123,8 @@ describe('DiscussionSession', () => {
     fireEvent.change(screen.getByLabelText('Japanese reflection'), { target: { value: 'あ' } })
     fireEvent.click(screen.getByRole('button', { name: 'Finish' }))
     await waitFor(() => expect(screen.getByText(summary.naturalness_why_en)).toBeInTheDocument())
-    expect(screen.getByText('I think companies.')).toBeInTheDocument()
+    const answers = screen.getByRole('region', { name: 'Your answer' })
+    expect(within(answers).getByText('I think companies.')).toBeInTheDocument()
     expect(screen.queryByText('More natural')).not.toBeInTheDocument()
   })
 
