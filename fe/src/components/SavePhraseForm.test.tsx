@@ -24,15 +24,20 @@ beforeEach(() => {
 })
 
 describe('SavePhraseForm', () => {
+  it('is a section named for saving a phrase from this sentence', () => {
+    render(<SavePhraseForm sentenceId={1} />)
+    expect(screen.getByRole('region', { name: 'Save a phrase from this sentence' })).toBeInTheDocument()
+  })
+
   it('has only a phrase box, no note', () => {
     render(<SavePhraseForm sentenceId={1} />)
     expect(screen.getByLabelText('Phrase')).toBeInTheDocument()
     expect(screen.queryByLabelText(/note/i)).not.toBeInTheDocument()
   })
 
-  it('disables Save Phrase until a phrase is typed', () => {
+  it('disables Save phrase until a phrase is typed', () => {
     render(<SavePhraseForm sentenceId={1} />)
-    const button = screen.getByRole('button', { name: 'Save Phrase' })
+    const button = screen.getByRole('button', { name: 'Save phrase' })
     expect(button).toBeDisabled()
 
     fireEvent.change(screen.getByLabelText('Phrase'), { target: { value: '   ' } })
@@ -47,7 +52,7 @@ describe('SavePhraseForm', () => {
     render(<SavePhraseForm sentenceId={7} />)
 
     fireEvent.change(screen.getByLabelText('Phrase'), { target: { value: '  to a minimum ' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save Phrase' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save phrase' }))
 
     expect(mockSave).toHaveBeenCalledWith(7, 'to a minimum')
     const list = await screen.findByRole('list', { name: 'Saved phrases' })
@@ -61,7 +66,7 @@ describe('SavePhraseForm', () => {
     render(<SavePhraseForm sentenceId={1} />)
 
     fireEvent.change(screen.getByLabelText('Phrase'), { target: { value: 'to a minimum' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save Phrase' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save phrase' }))
 
     expect(await screen.findByText(/try again on the Phrases page/)).toBeInTheDocument()
   })
@@ -73,11 +78,11 @@ describe('SavePhraseForm', () => {
     render(<SavePhraseForm sentenceId={1} />)
 
     fireEvent.change(screen.getByLabelText('Phrase'), { target: { value: 'in the worst case' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save Phrase' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save phrase' }))
     await screen.findByText('in the worst case')
 
     fireEvent.change(screen.getByLabelText('Phrase'), { target: { value: 'to a minimum' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save Phrase' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save phrase' }))
     await screen.findByText('to a minimum')
 
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
@@ -88,7 +93,7 @@ describe('SavePhraseForm', () => {
     render(<SavePhraseForm sentenceId={1} />)
 
     fireEvent.change(screen.getByLabelText('Phrase'), { target: { value: 'to a minimum' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save Phrase' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save phrase' }))
 
     expect(await screen.findByText("Couldn't save this phrase. Try again.")).toBeInTheDocument()
     expect(screen.getByLabelText('Phrase')).toHaveValue('to a minimum')
@@ -101,14 +106,14 @@ describe('SavePhraseForm', () => {
     render(<SavePhraseForm sentenceId={1} />)
 
     fireEvent.change(screen.getByLabelText('Phrase'), { target: { value: 'to a minimum' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save Phrase' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save phrase' }))
 
     expect(screen.getByRole('button', { name: 'Saving… writing meaning' })).toBeDisabled()
     expect(screen.getByLabelText('Phrase')).toBeDisabled()
 
     resolve(savedPhrase('to a minimum', 'as little as possible'))
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Save Phrase' })).toBeInTheDocument(),
+      expect(screen.getByRole('button', { name: 'Save phrase' })).toBeInTheDocument(),
     )
   })
 })

@@ -50,6 +50,9 @@ beforeEach(() => {
   mockApi.getRandomSentence.mockResolvedValue(fakeSentence)
 })
 
+const HINT =
+  'Check your translation to see the correction, an explanation and your earlier attempts here.'
+
 async function renderAndLoad() {
   render(<Translator user={fakeUser} />)
   await screen.findByText(fakeSentence.japanese)
@@ -73,20 +76,33 @@ describe('answering phase', () => {
 
     expect(screen.getByLabelText('Your English translation')).toBeInTheDocument()
     expect(screen.queryByRole('tab')).not.toBeInTheDocument()
-    expect(screen.queryByText('Not quite right. Try again!')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Next Sentence' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Not quite/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Next sentence' })).not.toBeInTheDocument()
   })
 
-  it('disables Check Translation until something is typed', async () => {
+  it('says where the correction will appear before anything is checked', async () => {
+    await renderAndLoad()
+    expect(screen.getByText(HINT)).toBeInTheDocument()
+  })
+
+  it('asks for the English sentence in the empty box', async () => {
+    await renderAndLoad()
+    expect(screen.getByLabelText('Your English translation')).toHaveAttribute(
+      'placeholder',
+      'Type the English sentence',
+    )
+  })
+
+  it('disables Check translation until something is typed', async () => {
     await renderAndLoad()
 
-    expect(screen.getByRole('button', { name: 'Check Translation' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Check translation' })).toBeDisabled()
 
     fireEvent.change(screen.getByLabelText('Your English translation'), {
       target: { value: 'I have no time.' },
     })
 
-    expect(screen.getByRole('button', { name: 'Check Translation' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Check translation' })).toBeEnabled()
   })
 
   it('capitalizes the first letter on blur', async () => {
@@ -105,7 +121,7 @@ describe('answering phase', () => {
     fireEvent.change(screen.getByLabelText('Your English translation'), {
       target: { value: 'I have no time.' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Check Translation' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Check translation' }))
 
     expect(await screen.findByText("Couldn't check your answer. Try again.")).toBeInTheDocument()
     expect(screen.getByLabelText('Your English translation')).toHaveValue('I have no time.')
@@ -116,9 +132,9 @@ describe('answering phase', () => {
       correct_answer: fakeSentence.english,
       histories: [],
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Check Translation' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Check translation' }))
 
-    expect(await screen.findByRole('button', { name: 'Next Sentence' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Next sentence' })).toBeInTheDocument()
     expect(screen.queryByText("Couldn't check your answer. Try again.")).not.toBeInTheDocument()
     expect(mockApi.getRandomSentence).toHaveBeenCalledTimes(1)
   })
@@ -202,9 +218,8 @@ describe('settings', () => {
     expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument()
   })
 
-  it('shows every level checked and the summary as All by default', async () => {
+  it('shows every level checked by default', async () => {
     await renderAndLoad()
-    expect(screen.getByText('Level: All')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
     for (const n of [1, 2, 3, 4, 5]) {
@@ -212,7 +227,7 @@ describe('settings', () => {
     }
   })
 
-  it('narrows the filter, refetches, persists and updates the summary', async () => {
+  it('narrows the filter, refetches and persists', async () => {
     await renderAndLoad()
 
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
@@ -220,7 +235,6 @@ describe('settings', () => {
 
     await waitFor(() => expect(mockApi.getRandomSentence).toHaveBeenLastCalledWith([1, 2, 3, 4]))
     expect(localStorage.getItem('eagle:selectedLevels')).toBe('[1,2,3,4]')
-    expect(await screen.findByText('Level: 1, 2, 3, 4')).toBeInTheDocument()
   })
 
   it('restores a persisted level selection on mount', async () => {
@@ -249,14 +263,14 @@ describe('settings', () => {
     fireEvent.change(screen.getByLabelText('Your English translation'), {
       target: { value: 'I have no time.' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Check Translation' }))
-    await screen.findByText('Not quite right. Try again!')
+    fireEvent.click(screen.getByRole('button', { name: 'Check translation' }))
+    await screen.findByText(/^Not quite/)
 
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
     fireEvent.click(screen.getByRole('checkbox', { name: 'Level 5' }))
 
     await waitFor(() =>
-      expect(screen.queryByText('Not quite right. Try again!')).not.toBeInTheDocument(),
+      expect(screen.queryByText(/^Not quite/)).not.toBeInTheDocument(),
     )
     expect(await screen.findByLabelText('Your English translation')).toHaveValue('')
   })
@@ -285,21 +299,53 @@ describe('review phase', () => {
     fireEvent.change(screen.getByLabelText('Your English translation'), {
       target: { value: 'I have no time.' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Check Translation' }))
-    await screen.findByText('Not quite right. Try again!')
+    fireEvent.click(screen.getByRole('button', { name: 'Check translation' }))
+    await screen.findByText(/^Not quite/)
   }
 
-  it('swaps the input out for the review panel', async () => {
+  it('keeps the answer on screen, read-only, beside the review', async () => {
     await answerIncorrectly()
 
-    expect(screen.queryByLabelText('Your English translation')).not.toBeInTheDocument()
+    const input = screen.getByLabelText('Your English translation')
+    expect(input).toHaveValue('I have no time.')
+    expect(input).toHaveAttribute('readonly')
     expect(answerRow(fakeSentence.english)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Next Sentence' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next sentence' })).toBeInTheDocument()
+  })
+
+  it('does not check again on Ctrl+Enter once checked', async () => {
+    await answerIncorrectly()
+
+    fireEvent.keyDown(screen.getByLabelText('Your English translation'), { key: 'Enter', ctrlKey: true })
+
+    expect(mockApi.checkAnswer).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves the checked answer as written on blur', async () => {
+    mockApi.checkAnswer.mockResolvedValue({
+      is_correct: false,
+      correct_answer: fakeSentence.english,
+      histories: [],
+    })
+    await renderAndLoad()
+    const input = screen.getByLabelText('Your English translation')
+    fireEvent.change(input, { target: { value: 'i have no time.' } })
+    fireEvent.keyDown(input, { key: 'Enter', ctrlKey: true })
+    await screen.findByText(/^Not quite/)
+
+    fireEvent.blur(input)
+
+    expect(answerRow('i have no time.')).toBeInTheDocument()
+  })
+
+  it('replaces the hint with the review once checked', async () => {
+    await answerIncorrectly()
+    expect(screen.queryByText(HINT)).not.toBeInTheDocument()
   })
 
   it('increments the incorrect counter', async () => {
     await answerIncorrectly()
-    expect(screen.getByText(/^Incorrect: 1$/)).toBeInTheDocument()
+    expect(screen.getByText(/^Incorrect 1$/)).toBeInTheDocument()
   })
 
   it('shows the correct verdict and no Explain affordance when right', async () => {
@@ -312,11 +358,11 @@ describe('review phase', () => {
     fireEvent.change(screen.getByLabelText('Your English translation'), {
       target: { value: fakeSentence.english },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Check Translation' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Check translation' }))
 
-    expect(await screen.findByText('Correct! Well done!')).toBeInTheDocument()
+    expect(await screen.findByText('Correct')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Explain' })).not.toBeInTheDocument()
-    expect(screen.getByText(/^Correct: 1$/)).toBeInTheDocument()
+    expect(screen.getByText(/^Correct 1$/)).toBeInTheDocument()
   })
 
   it('lists previous attempts alongside the answer, with no tab to open', async () => {
@@ -447,7 +493,7 @@ describe('review phase', () => {
     await answerIncorrectly()
     fireEvent.click(screen.getByRole('button', { name: 'Explain' }))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Next Sentence' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next sentence' }))
     await screen.findByLabelText('Your English translation')
 
     resolveStale({ explanation: 'Stale explanation' })
@@ -480,20 +526,20 @@ describe('review phase', () => {
     fireEvent.change(screen.getByLabelText('Your English translation'), {
       target: { value: 'I have no time.' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Check Translation' }))
-    await screen.findByText('Not quite right. Try again!')
+    fireEvent.click(screen.getByRole('button', { name: 'Check translation' }))
+    await screen.findByText(/^Not quite/)
     fireEvent.click(screen.getByRole('button', { name: 'Explain' }))
     await waitFor(() => expect(mockApi.explainAnswer).toHaveBeenCalledTimes(1))
 
     mockApi.getRandomSentence.mockResolvedValueOnce(secondSentence)
-    fireEvent.click(screen.getByRole('button', { name: 'Next Sentence' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next sentence' }))
     await screen.findByText(secondSentence.japanese)
 
     fireEvent.change(screen.getByLabelText('Your English translation'), {
       target: { value: 'Some other answer.' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Check Translation' }))
-    await screen.findByText('Not quite right. Try again!')
+    fireEvent.click(screen.getByRole('button', { name: 'Check translation' }))
+    await screen.findByText(/^Not quite/)
 
     mockApi.explainAnswer.mockResolvedValue({ explanation: 'Second sentence explanation' })
     await act(async () => {
@@ -514,7 +560,7 @@ describe('review phase', () => {
     mockApi.reportSentence.mockResolvedValue(undefined)
     await answerIncorrectly()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Report' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Report a problem' }))
 
     expect(await screen.findByRole('button', { name: 'Reported' })).toBeInTheDocument()
     expect(mockApi.reportSentence).toHaveBeenCalledWith(1)
@@ -524,25 +570,25 @@ describe('review phase', () => {
     mockApi.reportSentence.mockRejectedValueOnce(new Error('API error: 500'))
     await answerIncorrectly()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Report' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Report a problem' }))
 
     expect(await screen.findByText("Couldn't report this sentence. Try again.")).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Next Sentence' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next sentence' })).toBeInTheDocument()
 
     mockApi.reportSentence.mockResolvedValueOnce(undefined)
-    fireEvent.click(screen.getByRole('button', { name: 'Report' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Report a problem' }))
 
     expect(await screen.findByRole('button', { name: 'Reported' })).toBeInTheDocument()
     expect(screen.queryByText("Couldn't report this sentence. Try again.")).not.toBeInTheDocument()
   })
 
-  it('resets to the answering phase on Next Sentence', async () => {
+  it('resets to the answering phase on Next sentence', async () => {
     await answerIncorrectly()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Next Sentence' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next sentence' }))
 
     expect(await screen.findByLabelText('Your English translation')).toHaveValue('')
-    expect(screen.queryByText('Not quite right. Try again!')).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Not quite/)).not.toBeInTheDocument()
     expect(screen.queryByRole('tab')).not.toBeInTheDocument()
   })
 })
@@ -550,7 +596,7 @@ describe('review phase', () => {
 describe('saving a phrase', () => {
   it('has no phrase form before the answer is checked', async () => {
     await renderAndLoad()
-    expect(screen.queryByRole('button', { name: 'Save Phrase' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save phrase' })).not.toBeInTheDocument()
   })
 
   it('offers the phrase form once the answer is checked, saving against the sentence', async () => {
@@ -570,18 +616,18 @@ describe('saving a phrase', () => {
     fireEvent.change(screen.getByLabelText('Your English translation'), {
       target: { value: fakeSentence.english },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Check Translation' }))
-    await screen.findByText('Correct! Well done!')
+    fireEvent.click(screen.getByRole('button', { name: 'Check translation' }))
+    await screen.findByText('Correct')
 
     fireEvent.change(screen.getByLabelText('Phrase'), { target: { value: "don't have time" } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save Phrase' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save phrase' }))
 
     expect(mockApi.savePhrase).toHaveBeenCalledWith(fakeSentence.id, "don't have time")
     expect(await screen.findByRole('list', { name: 'Saved phrases' })).toHaveTextContent(
       "don't have time",
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Next Sentence' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next sentence' }))
     await screen.findByLabelText('Your English translation')
     expect(screen.queryByRole('list', { name: 'Saved phrases' })).not.toBeInTheDocument()
   })
@@ -600,8 +646,8 @@ describe('follow-up questions', () => {
     fireEvent.change(screen.getByLabelText('Your English translation'), {
       target: { value: 'I have no time.' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Check Translation' }))
-    await screen.findByText('Not quite right. Try again!')
+    fireEvent.click(screen.getByRole('button', { name: 'Check translation' }))
+    await screen.findByText(/^Not quite/)
 
     mockApi.explainAnswer.mockResolvedValue({ explanation })
     fireEvent.click(screen.getByRole('button', { name: 'Explain' }))
@@ -756,8 +802,8 @@ describe('follow-up questions', () => {
     fireEvent.change(screen.getByLabelText('Your English translation'), {
       target: { value: 'I have no time.' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Check Translation' }))
-    await screen.findByText('Not quite right. Try again!')
+    fireEvent.click(screen.getByRole('button', { name: 'Check translation' }))
+    await screen.findByText(/^Not quite/)
 
     expect(screen.queryByLabelText(QUESTION_BOX)).not.toBeInTheDocument()
     expect(mockApi.askFollowUp).not.toHaveBeenCalled()

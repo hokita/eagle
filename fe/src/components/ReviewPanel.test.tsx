@@ -42,14 +42,29 @@ function renderPanelForRerender(overrides = {}) {
 }
 
 describe('verdict', () => {
-  it('shows the incorrect verdict copy', () => {
+  it('says how many words differ when one word is wrong', () => {
     renderPanel({ feedback: 'incorrect' })
-    expect(screen.getByText('Not quite right. Try again!')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(/^Not quite: 1 word differs$/)
   })
 
-  it('shows the correct verdict copy', () => {
-    renderPanel({ feedback: 'correct' })
-    expect(screen.getByText('Correct! Well done!')).toBeInTheDocument()
+  it('counts the side with more differing words, so a missing word counts too', () => {
+    renderPanel({
+      feedback: 'incorrect',
+      userAnswer: 'He walk to station every morning.',
+      correctAnswer: 'He walks to the station every morning.',
+    })
+    expect(screen.getByRole('status')).toHaveTextContent(/^Not quite: 2 words differ$/)
+  })
+
+  it('gives no count when the answer is too long to compare word by word', () => {
+    renderPanel({ feedback: 'incorrect', userAnswer: 'word '.repeat(301) })
+    expect(screen.getByRole('status')).toHaveTextContent(/^Not quite$/)
+  })
+
+  it('says Correct when right, without a second Correct label above the answer', () => {
+    renderPanel({ feedback: 'correct', userAnswer: "I don't have time." })
+    expect(screen.getByRole('status')).toHaveTextContent(/^Correct$/)
+    expect(screen.getAllByText('Correct')).toHaveLength(1)
   })
 })
 
@@ -66,10 +81,10 @@ describe('sections', () => {
     renderPanel({ histories, explanation: 'Prefer do-support here.' })
 
     const labels = screen
-      .getAllByText(/^(You wrote|Explanation|Previous attempts)/)
+      .getAllByText(/^(You wrote|Why|Your earlier attempts)/)
       .map(node => node.textContent)
 
-    expect(labels).toEqual(['You wrote', 'Explanation', 'Previous attempts (2)'])
+    expect(labels).toEqual(['You wrote', 'Why', 'Your earlier attempts (2)'])
   })
 
   it('never renders a tab control', () => {
@@ -81,19 +96,19 @@ describe('sections', () => {
   it('omits the attempts section when there is no history', () => {
     renderPanel({ histories: [] })
 
-    expect(screen.queryByText(/^Previous attempts/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Your earlier attempts/)).not.toBeInTheDocument()
   })
 
   it('counts the previous attempts', () => {
     renderPanel({ histories })
 
-    expect(screen.getByText('Previous attempts (2)')).toBeInTheDocument()
+    expect(screen.getByText('Your earlier attempts (2)')).toBeInTheDocument()
   })
 
   it('omits the explanation section when correct', () => {
     renderPanel({ feedback: 'correct', histories: [] })
 
-    expect(screen.queryByText('Explanation')).not.toBeInTheDocument()
+    expect(screen.queryByText('Why')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Explain' })).not.toBeInTheDocument()
     expect(answerRow("I don't have time.")).toBeInTheDocument()
   })

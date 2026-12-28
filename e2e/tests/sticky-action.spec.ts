@@ -6,7 +6,7 @@ test.use({ viewport: { width: 390, height: 844 } })
 test('the action row sits right below the content when it fits the viewport', async ({ page }) => {
   await signInAndGetSentence(page)
 
-  const checkButton = page.getByRole('button', { name: 'Check Translation' })
+  const checkButton = page.getByRole('button', { name: 'Check translation' })
   await checkButton.waitFor()
 
   const gap = await checkButton.evaluate(button => {
@@ -22,10 +22,10 @@ test('the action row stays reachable when review content overflows the viewport'
   await signInAndGetSentence(page)
 
   await page.getByLabel('Your English translation').fill('This is definitely the wrong answer')
-  await page.getByRole('button', { name: 'Check Translation' }).click()
-  await expect(page.getByText('Not quite right. Try again!')).toBeVisible()
+  await page.getByRole('button', { name: 'Check translation' }).click()
+  await expect(page.getByText(/^Not quite/)).toBeVisible()
 
-  const nextButton = page.getByRole('button', { name: 'Next Sentence' })
+  const nextButton = page.getByRole('button', { name: 'Next sentence' })
   await nextButton.waitFor()
 
   await nextButton.evaluate(button => {
@@ -53,9 +53,9 @@ test('the action row sits above the tab bar', async ({ page }) => {
   await signInAndGetSentence(page)
 
   await page.getByLabel('Your English translation').fill('This is definitely the wrong answer')
-  await page.getByRole('button', { name: 'Check Translation' }).click()
+  await page.getByRole('button', { name: 'Check translation' }).click()
 
-  const next = await boxOf(page.getByRole('button', { name: 'Next Sentence' }))
+  const next = await boxOf(page.getByRole('button', { name: 'Next sentence' }))
   const tabs = await boxOf(page.getByRole('navigation', { name: 'Main' }))
   expect(next.y + next.height).toBeLessThanOrEqual(tabs.y)
 })

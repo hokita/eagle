@@ -4,14 +4,14 @@ import { signInAndGetSentence } from './helpers'
 test('submitting a wrong answer shows incorrect feedback, then Explain works', async ({ page }) => {
   const sentence = await signInAndGetSentence(page)
 
-  const initialIncorrectText = await page.getByText(/^Incorrect: \d+$/).textContent()
-  const initialIncorrectCount = Number(initialIncorrectText?.replace('Incorrect: ', ''))
+  const initialIncorrectText = await page.getByText(/^Incorrect \d+$/).textContent()
+  const initialIncorrectCount = Number(initialIncorrectText?.replace('Incorrect ', ''))
 
   await page.getByLabel('Your English translation').fill('This is definitely the wrong answer')
-  await page.getByRole('button', { name: 'Check Translation' }).click()
+  await page.getByRole('button', { name: 'Check translation' }).click()
 
-  await expect(page.getByText('Not quite right. Try again!')).toBeVisible()
-  await expect(page.getByText(`Incorrect: ${initialIncorrectCount + 1}`)).toBeVisible()
+  await expect(page.getByText(/^Not quite/)).toBeVisible()
+  await expect(page.getByText(`Incorrect ${initialIncorrectCount + 1}`)).toBeVisible()
   await expect(page.getByText(sentence.english)).toBeVisible()
 
   await page.getByRole('button', { name: 'Explain' }).click()
@@ -24,8 +24,8 @@ test('a free-text question about the explanation is answered in a thread', async
   await signInAndGetSentence(page)
 
   await page.getByLabel('Your English translation').fill('This is definitely the wrong answer')
-  await page.getByRole('button', { name: 'Check Translation' }).click()
-  await expect(page.getByText('Not quite right. Try again!')).toBeVisible()
+  await page.getByRole('button', { name: 'Check translation' }).click()
+  await expect(page.getByText(/^Not quite/)).toBeVisible()
 
   await expect(page.getByLabel('Your question about this explanation')).toBeHidden()
 
