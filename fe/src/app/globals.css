@@ -5,7 +5,7 @@
   --foreground: #171717;
   --card: #ffffff;
   --card-foreground: #171717;
-  --primary: #171717;
+  --primary: #1d4ed8;
   --primary-foreground: #ffffff;
   --secondary: #9ca3af;
   --secondary-foreground: #ffffff;
@@ -53,6 +53,8 @@
   --color-ring-offset-background: var(--background);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --text-title: 1.75rem;
+  --text-title--line-height: 2.25rem;
 }
 
 

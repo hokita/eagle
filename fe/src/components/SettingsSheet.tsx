@@ -41,7 +41,7 @@ export default function SettingsSheet({
                 key={n}
                 className={
                   checked
-                    ? 'relative cursor-pointer rounded-full border border-primary bg-primary px-3 py-1 text-sm font-semibold text-primary-foreground'
+                    ? 'relative cursor-pointer rounded-full border border-foreground bg-foreground px-3 py-1 text-sm font-semibold text-background'
                     : 'relative cursor-pointer rounded-full border border-border bg-card px-3 py-1 text-sm text-muted-foreground'
                 }
               >
@@ -69,7 +69,7 @@ export default function SettingsSheet({
           onChange={value => onLanguageChange(value as ExplainLanguage)}
           label="AI language"
         />
-        <p className="mt-2 text-xs text-muted-foreground">
+        <p className="mt-2 text-sm text-muted-foreground">
           Used for explanations and weakness insight
         </p>
       </div>

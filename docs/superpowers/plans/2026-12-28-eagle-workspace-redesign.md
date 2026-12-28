@@ -14,8 +14,8 @@
 
 | Step | PR | State |
 |---|---|---|
-| 1 App shell | this plan ships with it | in review |
-| 2 Tokens and sections | | starts after step 1 merges |
+| 1 App shell | #78 | merged (85a0b50) |
+| 2 Tokens and sections | | in review |
 | 3 Translate two-pane | | |
 | 4 Discussion summary and history detail | | |
 | 5 Review lists | | |
@@ -49,8 +49,8 @@ The page was checked against origin/main `ffdccbd` (2026-12-27). This plan is ch
 - Every feature keeps working: explain follow-up, save phrase, report, settings (levels, AI language), read aloud, discussion flow, history detail.
 - No code comments, no lint suppression, no type escapes (`as unknown`, `as any`, `@ts-*`).
 - Sentence case for every label; one radius token (`rounded-md`, from #77) plus `rounded-full` for avatars; one icon family (lucide); no gradients or glows; one filled primary button per view.
-- Type scale after step 2: 14/16/20/28px (`text-sm`, `text-base`, `text-xl`, `text-[28px]` via a token); small labels stay at 12px only where #73 left them readable.
-- Accent after step 2: `#1d4ed8`, for the primary button and the current nav item only.
+- Type scale after step 2: 14/16/20/28px only (`text-sm`, `text-base`, `text-xl`, `text-title`), as the page says. The 12px labels move to 14px. `fe/src/design-system.test.ts` fails on any other size.
+- Accent after step 2: `#1d4ed8` as `--primary`, for the primary button and the current nav item only. `fe/src/design-system.test.ts` fails if a `*-primary` class appears outside `ui/button.tsx` and `AppShell.tsx`.
 - Phone tab bar is 64px tall (`h-16`) and holds 4 tabs: Translate, Discussion, Mistakes, Phrases.
 - Rail: groups "Practice" (Translate, Discussion) and "Review" (Mistakes, Phrases, History); account (avatar, name or email, Settings) at the bottom.
 - Every PR carries as-is and to-be screenshots (desktop 1280×800 and phone 390×844) of each changed screen, side by side, from a local build, and lists its deviations from the page.
@@ -164,15 +164,23 @@ Tests written before Task 1.1's code lands fail on main; run them there first to
 
 ## Step 2: Tokens and sections (PR 2)
 
-**Files:** `fe/src/app/globals.css`, `fe/src/components/ui/section.tsx` (create, with test), `fe/src/components/ui/button.tsx`, `fe/src/components/ui/card.tsx` (delete once unused), `fe/src/components/AppShell.tsx` (current item in accent), every component that imports `Card`.
+**Files:** `fe/src/app/globals.css`, `fe/src/components/ui/section.tsx` (+ test), `ui/button.tsx`, `ui/card.tsx` (deleted), `ui/loading-card.tsx` → `ui/loading-section.tsx`, `ui/empty-state.tsx`, `AppShell.tsx`, every component that imported `Card`, `fe/src/design-system.test.ts`, `e2e/tests/contrast.spec.ts`.
 
-**Interfaces:** `Section({ title?: string; titleLevel?: 2 | 3; children; className? })` renders `<section>` with a top rule (`border-t`) and vertical spacing, no border box. Tokens: `--accent-brand: #1d4ed8` mapped to `bg-brand`/`text-brand` (the existing `--accent` is shadcn's neutral hover colour and keeps that meaning); `--primary` moves to the brand blue so `Button` default is the one blue primary.
+**Interfaces:** `Section({ title?: string, ...HTMLAttributes })` renders `<section>`; with a title it is a region named by an `h3`. A top rule and 20px padding appear only when the section directly follows another section (`[section+&]:border-t`), so there is no rule between a page heading and its first block. Tokens: `--primary: #1d4ed8`; `--text-title: 1.75rem` (line height 2.25rem).
 
-- [ ] Failing test `section.test.tsx`: renders a `region` named by its title; no `border` class except `border-t`.
-- [ ] Failing test `AppShell.test.tsx`: none needed for colour; covered by screenshots and the contrast probe.
-- [ ] Replace `Card`/`CardContent`/`CardHeader`/`CardTitle` usages with `Section` or plain spacing; delete `card.tsx` when knip reports it unused.
-- [ ] Contrast probe: `#1d4ed8` on white is 6.70:1; white on `#1d4ed8` is 6.70:1; muted text `#666666` on white is 5.74:1. Recompute any new pair with a script and list results in the PR.
-- [ ] Screenshots of every screen before and after.
+| # | Plan said | Built | Why |
+|---|---|---|---|
+| S1 | New `--accent-brand` token, `bg-brand`/`text-brand` | `--primary` is the accent | One token for one colour. Chat bubbles and level pills, the only other `primary` users, move to `bg-foreground text-background`, so they look the same as before |
+| S2 | `titleLevel?: 2 \| 3` | Always `h3` | Every call site wanted `h3` (pages own the `h2`) |
+| S3 | Rule on every section | Rule only between adjacent sections | A rule under the page heading on empty, loading and error states separated nothing |
+| S4 | (not planned) | Disabled default button: `bg-muted text-muted-foreground`, no fade | A blue button at 65% opacity gives 3.22:1. Main already failed here: disabled Check Translation measured 3.40:1, because the opacity fades the label too. Now 5.27:1 |
+| S5 | (not planned) | Japanese sentence gets `lang="ja"`, `text-balance` and `word-break: auto-phrase` | At 28px on a phone the sentence left one character on its second line |
+
+- [x] Failing tests: `section.test.tsx` (4), `design-system.test.ts` (type scale, accent files, no `ui/card` import), `QuestionCard.test.tsx` (`lang="ja"`), `e2e/tests/contrast.spec.ts` (Check Translation is `rgb(29, 78, 216)` at 4.5:1+; disabled Check Translation at 4.5:1+; current rail item and current phone tab in the accent at 4.5:1+).
+- [x] Replace every `Card` with `Section`; delete `card.tsx`.
+- [x] Contrast: white on `#1d4ed8` 6.70:1; `#1d4ed8` on its 10% tint 5.74:1; disabled `#666666` on `#f5f5f5` 5.27:1.
+- [x] Screenshots of every screen, plus empty, loading and error states, before and after.
+- Known gap until step 5: history rows lose their card box, so the row (a button that expands the session) has no visible affordance besides its bold title.
 
 ## Step 3: Translate two-pane (PR 3)
 

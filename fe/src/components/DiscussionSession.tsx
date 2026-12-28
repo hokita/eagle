@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import type { User } from 'firebase/auth'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { LoadingCard } from '@/components/ui/loading-card'
+import { Section } from '@/components/ui/section'
+import { LoadingSection } from '@/components/ui/loading-section'
 import AppShell from './AppShell'
 import SettingsSheet from './SettingsSheet'
 import ChatTranscript from './ChatTranscript'
@@ -119,7 +119,7 @@ export default function DiscussionSession({ user }: Props) {
     <AppShell user={user} current="discussion" onOpenSettings={() => setSettingsOpen(true)}>
       <div className="mx-auto max-w-2xl p-4 md:p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-foreground">Discussion</h2>
+          <h2 className="text-xl font-bold text-foreground">Discussion</h2>
           <Link
             href="/discussion/history"
             className="rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground md:hidden"
@@ -129,25 +129,23 @@ export default function DiscussionSession({ user }: Props) {
         </div>
 
         {error && (
-          <Card className="mb-3">
-            <CardContent className="pt-6 space-y-2">
-              <p className="text-sm text-destructive">{error}</p>
-              {phase === 'loading' && (
-                <Button variant="outline" size="sm" onClick={loadQuestion}>
-                  Try Again
-                </Button>
-              )}
-              {canRetryReply && (
-                <Button variant="outline" size="sm" onClick={() => requestReply(transcript)}>
-                  Try Again
-                </Button>
-              )}
-            </CardContent>
-          </Card>
+          <Section className="mb-3 space-y-2">
+            <p className="text-sm text-destructive">{error}</p>
+            {phase === 'loading' && (
+              <Button variant="outline" size="sm" onClick={loadQuestion}>
+                Try Again
+              </Button>
+            )}
+            {canRetryReply && (
+              <Button variant="outline" size="sm" onClick={() => requestReply(transcript)}>
+                Try Again
+              </Button>
+            )}
+          </Section>
         )}
 
         {phase === 'loading' && !error && (
-          <LoadingCard label="Loading a question…" />
+          <LoadingSection label="Loading a question…" />
         )}
 
         {phase === 'conversation' && question && (

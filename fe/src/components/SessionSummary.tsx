@@ -1,6 +1,6 @@
 'use client'
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Section } from '@/components/ui/section'
 import PhraseList from './PhraseList'
 import Transcript from './Transcript'
 import type { DiscussionMessage, Phrase } from '@/lib/api'
@@ -25,58 +25,38 @@ export default function SessionSummary({
   phrases,
 }: Props) {
   return (
-    <div className="space-y-3">
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">{question}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {refinedMessages.length > 0 && (
-            <p className="text-sm text-muted-foreground">
-              Under each of your messages: how a native speaker would say it.
-            </p>
-          )}
-          <Transcript messages={transcript} refinements={refinedMessages} />
-        </CardContent>
-      </Card>
+    <div className="space-y-5">
+      <Section title={question} className="space-y-2">
+        {refinedMessages.length > 0 && (
+          <p className="text-sm text-muted-foreground">
+            Under each of your messages: how a native speaker would say it.
+          </p>
+        )}
+        <Transcript messages={transcript} refinements={refinedMessages} />
+      </Section>
 
       {reflectionJa && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">What you could not yet say in English</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-foreground">{reflectionJa}</p>
-          </CardContent>
-        </Card>
+        <Section title="What you could not yet say in English">
+          <p className="text-foreground">{reflectionJa}</p>
+        </Section>
       )}
 
       {(naturalnessWhyEn || naturalnessFixEn) && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">Why it sounded unnatural</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {naturalnessWhyEn && <p className="text-foreground">{naturalnessWhyEn}</p>}
-            {naturalnessFixEn && (
-              <div>
-                <p className="text-sm font-semibold text-muted-foreground">How to fix it</p>
-                <p className="mt-1 text-foreground">{naturalnessFixEn}</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <Section title="Why it sounded unnatural" className="space-y-3">
+          {naturalnessWhyEn && <p className="text-foreground">{naturalnessWhyEn}</p>}
+          {naturalnessFixEn && (
+            <div>
+              <p className="text-sm font-semibold text-muted-foreground">How to fix it</p>
+              <p className="mt-1 text-foreground">{naturalnessFixEn}</p>
+            </div>
+          )}
+        </Section>
       )}
 
       {phrases.length > 0 && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">Useful phrases</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <PhraseList phrases={phrases} />
-          </CardContent>
-        </Card>
+        <Section title="Useful phrases">
+          <PhraseList phrases={phrases} />
+        </Section>
       )}
     </div>
   )

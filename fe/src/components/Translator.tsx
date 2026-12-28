@@ -3,8 +3,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import type { User } from 'firebase/auth'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { LoadingCard } from '@/components/ui/loading-card'
+import { Section } from '@/components/ui/section'
+import { LoadingSection } from '@/components/ui/loading-section'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import AppShell from './AppShell'
@@ -194,19 +194,17 @@ export default function Translator({ user }: Props) {
       <div className="mx-auto max-w-2xl p-4 md:p-6">
 
         {loading ? (
-          <LoadingCard label="Loading a sentence…" />
+          <LoadingSection label="Loading a sentence…" />
         ) : error || !currentSentence ? (
-          <Card>
-            <CardContent className="p-5">
-              <p className="mb-4 text-foreground">{error}</p>
-              <Button onClick={() => getRandomSentence(levels)} className="w-full">
-                Try Again
-              </Button>
-            </CardContent>
-          </Card>
+          <Section>
+            <p className="mb-4 text-foreground">{error}</p>
+            <Button onClick={() => getRandomSentence(levels)} className="w-full">
+              Try Again
+            </Button>
+          </Section>
         ) : (
           <>
-            <div className="space-y-3">
+            <div className="space-y-5">
               <QuestionCard
                 sentence={currentSentence}
                 correctCount={correctCount}
@@ -217,37 +215,35 @@ export default function Translator({ user }: Props) {
               />
 
               {!showAnswer ? (
-                <Card>
-                  <CardContent className="p-5">
-                    <form
-                      onSubmit={e => {
-                        e.preventDefault()
-                        if (userTranslation.trim()) checkTranslation()
+                <Section>
+                  <form
+                    onSubmit={e => {
+                      e.preventDefault()
+                      if (userTranslation.trim()) checkTranslation()
+                    }}
+                    className="space-y-2"
+                  >
+                    <Label htmlFor="translation">Your translation</Label>
+                    <Textarea
+                      id="translation"
+                      value={userTranslation}
+                      onChange={e => setUserTranslation(e.target.value)}
+                      placeholder="Enter your translation here..."
+                      onBlur={e => {
+                        if (e.target.value.trim()) {
+                          setUserTranslation(capitalizeFirstLetter(e.target.value.trim()))
+                        }
                       }}
-                      className="space-y-2"
-                    >
-                      <Label htmlFor="translation">Your translation</Label>
-                      <Textarea
-                        id="translation"
-                        value={userTranslation}
-                        onChange={e => setUserTranslation(e.target.value)}
-                        placeholder="Enter your translation here..."
-                        onBlur={e => {
-                          if (e.target.value.trim()) {
-                            setUserTranslation(capitalizeFirstLetter(e.target.value.trim()))
-                          }
-                        }}
-                        onKeyDown={e => {
-                          if (e.key === 'Enter' && e.ctrlKey && userTranslation.trim()) {
-                            checkTranslation()
-                          }
-                        }}
-                        aria-label="Your English translation"
-                        aria-required="true"
-                      />
-                    </form>
-                  </CardContent>
-                </Card>
+                      onKeyDown={e => {
+                        if (e.key === 'Enter' && e.ctrlKey && userTranslation.trim()) {
+                          checkTranslation()
+                        }
+                      }}
+                      aria-label="Your English translation"
+                      aria-required="true"
+                    />
+                  </form>
+                </Section>
               ) : (
                 feedback && (
                   <>

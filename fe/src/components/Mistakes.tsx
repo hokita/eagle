@@ -5,8 +5,8 @@ import type { User } from 'firebase/auth'
 import ReactMarkdown from 'react-markdown'
 import { Check, CircleX, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { LoadingCard } from '@/components/ui/loading-card'
+import { Section } from '@/components/ui/section'
+import { LoadingSection } from '@/components/ui/loading-section'
 import { EmptyState } from '@/components/ui/empty-state'
 import AppShell from './AppShell'
 import SettingsSheet from './SettingsSheet'
@@ -110,19 +110,17 @@ export default function Mistakes({ user }: Props) {
   return (
     <AppShell user={user} current="mistakes" onOpenSettings={() => setSettingsOpen(true)}>
       <div className="mx-auto max-w-2xl p-4 md:p-6">
-        <h2 className="mb-4 text-lg font-bold text-foreground">{mistakesHeading(mistakes)}</h2>
+        <h2 className="mb-4 text-xl font-bold text-foreground">{mistakesHeading(mistakes)}</h2>
 
         {loading ? (
-          <LoadingCard label="Loading your mistakes…" />
+          <LoadingSection label="Loading your mistakes…" />
         ) : error ? (
-          <Card>
-            <CardContent className="pt-6">
-              <p className="text-foreground mb-4">{error}</p>
-              <Button onClick={loadMistakes} className="w-full">
-                Try Again
-              </Button>
-            </CardContent>
-          </Card>
+          <Section>
+            <p className="text-foreground mb-4">{error}</p>
+            <Button onClick={loadMistakes} className="w-full">
+              Try Again
+            </Button>
+          </Section>
         ) : mistakes && mistakes.length === 0 ? (
           <EmptyState
             icon={CircleX}
@@ -132,55 +130,45 @@ export default function Mistakes({ user }: Props) {
             actionHref="/"
           />
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-5">
             {(insightLoading || insight || insightError) && (
-              <Card>
-                <CardHeader className="pb-2 flex-row items-center justify-between space-y-0">
-                  <CardTitle className="text-base">What to work on</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {insightLoading ? (
-                    <p className="text-sm text-muted-foreground">Analyzing your mistakes…</p>
-                  ) : insightError ? (
-                    <div className="space-y-2">
-                      <p className="text-sm text-destructive">{insightError}</p>
-                      <Button variant="outline" size="sm" onClick={() => loadInsight(mistakes ?? [], language)}>
-                        Try Again
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="text-sm text-foreground">
-                      <ReactMarkdown components={insightMarkdownComponents} disallowedElements={['a', 'img']}>
-                        {insight}
-                      </ReactMarkdown>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+              <Section title="What to work on">
+                {insightLoading ? (
+                  <p className="text-sm text-muted-foreground">Analyzing your mistakes…</p>
+                ) : insightError ? (
+                  <div className="space-y-2">
+                    <p className="text-sm text-destructive">{insightError}</p>
+                    <Button variant="outline" size="sm" onClick={() => loadInsight(mistakes ?? [], language)}>
+                      Try Again
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="text-sm text-foreground">
+                    <ReactMarkdown components={insightMarkdownComponents} disallowedElements={['a', 'img']}>
+                      {insight}
+                    </ReactMarkdown>
+                  </div>
+                )}
+              </Section>
             )}
             {mistakes?.map(mistake => (
-              <Card key={mistake.sentence_id}>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-base">{mistake.japanese}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  <div className="inline-flex items-start gap-1.5 rounded-md border border-success-subtle-border bg-success-subtle px-2 py-1 text-sm font-medium text-success-subtle-foreground">
-                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    {mistake.correct_answer}
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {mistake.wrong_answers.map(wrong => (
-                      <span
-                        key={wrong.id}
-                        className="inline-flex items-start gap-1.5 rounded-md border border-destructive-subtle-border bg-destructive-subtle px-2 py-1 text-sm text-destructive-subtle-foreground"
-                      >
-                        <X className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        {wrong.incorrect_answer}
-                      </span>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+              <Section key={mistake.sentence_id} title={mistake.japanese} className="space-y-2">
+                <div className="inline-flex items-start gap-1.5 rounded-md border border-success-subtle-border bg-success-subtle px-2 py-1 text-sm font-medium text-success-subtle-foreground">
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  {mistake.correct_answer}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {mistake.wrong_answers.map(wrong => (
+                    <span
+                      key={wrong.id}
+                      className="inline-flex items-start gap-1.5 rounded-md border border-destructive-subtle-border bg-destructive-subtle px-2 py-1 text-sm text-destructive-subtle-foreground"
+                    >
+                      <X className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      {wrong.incorrect_answer}
+                    </span>
+                  ))}
+                </div>
+              </Section>
             ))}
           </div>
         )}
