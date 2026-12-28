@@ -172,8 +172,13 @@ test.describe('every focus ring shows all four edges', () => {
     await page.getByRole('button', { name: 'Save phrase' }).click()
     await expect(page.getByRole('list', { name: 'Saved phrases' })).toContainText(phrase)
     await openNav(page, 'Phrases')
-    await expect(page.getByRole('heading', { name: phrase }).first()).toBeVisible()
-    expect(await clippedRings(page, page.getByRole('main'))).toEqual([])
+    await expect(page.getByRole('heading', { name: phrase })).toBeVisible()
+    const clipped = await clippedRings(page, page.getByRole('main'))
+
+    await page.getByRole('button', { name: `Delete ${phrase}` }).click()
+    await page.getByRole('button', { name: 'Delete', exact: true }).click()
+    await expect(page.getByRole('heading', { name: phrase })).toHaveCount(0)
+    expect(clipped).toEqual([])
   })
 
   test('settings', async ({ page }) => {
