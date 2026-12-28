@@ -6,7 +6,7 @@ import ReactMarkdown from 'react-markdown'
 import { Check, CircleX, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Section } from '@/components/ui/section'
-import { LoadingSection } from '@/components/ui/loading-section'
+import { LoadingRows } from '@/components/ui/loading-rows'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ROW_RULE } from '@/components/ui/row-list'
 import AppShell from './AppShell'
@@ -157,7 +157,7 @@ export default function Mistakes({ user }: Props) {
         <h2 className="mb-4 text-xl font-bold text-foreground">{mistakesHeading(mistakes)}</h2>
 
         {loading ? (
-          <LoadingSection label="Loading your mistakes…" />
+          <LoadingRows label="Loading your mistakes…" columns={3} />
         ) : error ? (
           <Section>
             <p className="text-foreground mb-4">{error}</p>

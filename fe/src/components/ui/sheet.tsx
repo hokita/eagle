@@ -70,7 +70,7 @@ export function Sheet({ open, onClose, title, children, className }: SheetProps)
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6">
       <div
         data-testid="sheet-backdrop"
         className="absolute inset-0 bg-black/25"
@@ -84,7 +84,7 @@ export function Sheet({ open, onClose, title, children, className }: SheetProps)
         tabIndex={-1}
         onKeyDown={trapTab}
         className={cn(
-          'relative w-full max-w-2xl rounded-t-2xl border border-border bg-card p-5 pb-8 shadow-lg',
+          'relative w-full max-w-2xl rounded-t-md border border-border bg-card p-5 pb-8 shadow-lg md:max-w-md md:rounded-md md:pb-5',
           className
         )}
       >

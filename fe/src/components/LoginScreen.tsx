@@ -28,7 +28,11 @@ export default function LoginScreen() {
           <h1 className="text-title font-bold text-foreground">Eagle</h1>
         </div>
         <Button onClick={handleSignIn}>Sign in with Google</Button>
-        {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
+        {error && (
+          <p role="alert" className="mt-4 text-sm text-destructive">
+            {error}
+          </p>
+        )}
       </div>
     </div>
   )

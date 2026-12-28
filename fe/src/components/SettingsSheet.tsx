@@ -3,7 +3,7 @@
 import { Sheet } from '@/components/ui/sheet'
 import { Segmented } from '@/components/ui/segmented'
 import { LEVELS, toggleLevel, type ExplainLanguage } from '@/lib/useSettings'
-import { SECTION_LABEL } from '@/components/ui/section-label'
+import { Section } from '@/components/ui/section'
 
 interface SettingsSheetProps {
   open: boolean
@@ -29,49 +29,45 @@ export default function SettingsSheet({
 }: SettingsSheetProps) {
   return (
     <Sheet open={open} onClose={onClose} title="Settings">
-      <div className="mb-6">
-        <div className={`mb-2 ${SECTION_LABEL}`}>
-          Sentence levels
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {LEVELS.map(n => {
-            const checked = levels.includes(n)
-            return (
-              <label
-                key={n}
-                className={
-                  checked
-                    ? 'relative cursor-pointer rounded-full border border-foreground bg-foreground px-3 py-1 text-sm font-semibold text-background'
-                    : 'relative cursor-pointer rounded-full border border-border bg-card px-3 py-1 text-sm text-muted-foreground'
-                }
-              >
-                <input
-                  type="checkbox"
-                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                  checked={checked}
-                  aria-label={`Level ${n}`}
-                  onChange={() => onLevelsChange(toggleLevel(levels, n))}
-                />
-                {n}
-              </label>
-            )
-          })}
-        </div>
-      </div>
+      <div className="space-y-5">
+        <Section title="Sentence levels">
+          <div className="flex flex-wrap gap-2">
+            {LEVELS.map(n => {
+              const checked = levels.includes(n)
+              return (
+                <label
+                  key={n}
+                  className={
+                    checked
+                      ? 'relative cursor-pointer rounded-full border border-foreground bg-foreground px-3 py-1 text-sm font-semibold text-background'
+                      : 'relative cursor-pointer rounded-full border border-border bg-card px-3 py-1 text-sm text-muted-foreground'
+                  }
+                >
+                  <input
+                    type="checkbox"
+                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                    checked={checked}
+                    aria-label={`Level ${n}`}
+                    onChange={() => onLevelsChange(toggleLevel(levels, n))}
+                  />
+                  {n}
+                </label>
+              )
+            })}
+          </div>
+        </Section>
 
-      <div>
-        <div className={`mb-2 ${SECTION_LABEL}`}>
-          AI language
-        </div>
-        <Segmented
-          options={LANGUAGE_OPTIONS}
-          value={language}
-          onChange={value => onLanguageChange(value as ExplainLanguage)}
-          label="AI language"
-        />
-        <p className="mt-2 text-sm text-muted-foreground">
-          Used for explanations and weakness insight
-        </p>
+        <Section title="AI language">
+          <Segmented
+            options={LANGUAGE_OPTIONS}
+            value={language}
+            onChange={value => onLanguageChange(value as ExplainLanguage)}
+            label="AI language"
+          />
+          <p className="mt-2 text-sm text-muted-foreground">
+            Used for explanations and weakness insight
+          </p>
+        </Section>
       </div>
     </Sheet>
   )

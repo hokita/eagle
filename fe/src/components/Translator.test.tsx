@@ -66,6 +66,12 @@ describe('answering phase', () => {
     expect(container.querySelector('.animate-spin')).toBeNull()
   })
 
+  it('keeps the correction pane in place while the sentence loads', () => {
+    mockApi.getRandomSentence.mockReturnValue(new Promise(() => {}))
+    render(<Translator user={fakeUser} />)
+    expect(screen.getByText(HINT)).toBeInTheDocument()
+  })
+
   it('fetches a sentence with no level filter on mount', async () => {
     await renderAndLoad()
     expect(mockApi.getRandomSentence).toHaveBeenCalledWith(undefined)

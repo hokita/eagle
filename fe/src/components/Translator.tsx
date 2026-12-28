@@ -28,6 +28,14 @@ interface Props {
 
 const MAX_FOLLOW_UP_HISTORY = 5
 
+function CorrectionHint() {
+  return (
+    <p className="hidden rounded-md border border-dashed border-border p-4 text-muted-foreground lg:block">
+      Check your translation to see the correction, an explanation and your earlier attempts here.
+    </p>
+  )
+}
+
 export default function Translator({ user }: Props) {
   const { levels, language, setLevels, setLanguage } = useSettings()
 
@@ -193,7 +201,10 @@ export default function Translator({ user }: Props) {
     <AppShell user={user} current="translate" onOpenSettings={() => setSettingsOpen(true)}>
       <div className="mx-auto max-w-2xl p-4 md:p-6 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-10">
         {loading ? (
-          <LoadingSection label="Loading a sentence…" />
+          <>
+            <LoadingSection label="Loading a sentence…" />
+            <CorrectionHint />
+          </>
         ) : error || !currentSentence ? (
           <Section>
             <p className="mb-4 text-foreground">{error}</p>
@@ -286,9 +297,7 @@ export default function Translator({ user }: Props) {
                 </ActionBar>
               </div>
             ) : (
-              <p className="hidden rounded-md border border-dashed border-border p-4 text-muted-foreground lg:block">
-                Check your translation to see the correction, an explanation and your earlier attempts here.
-              </p>
+              <CorrectionHint />
             )}
           </>
         )}

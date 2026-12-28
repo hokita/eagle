@@ -5,7 +5,7 @@ import type { User } from 'firebase/auth'
 import { Bookmark } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Section } from '@/components/ui/section'
-import { LoadingSection } from '@/components/ui/loading-section'
+import { LoadingRows } from '@/components/ui/loading-rows'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Row, RowList } from '@/components/ui/row-list'
 import AppShell from './AppShell'
@@ -155,7 +155,7 @@ export default function SavedPhrases({ user }: Props) {
         <h2 className="mb-1 text-xl font-bold text-foreground">Phrases</h2>
 
         {loading ? (
-          <LoadingSection label="Loading your phrases…" />
+          <LoadingRows label="Loading your phrases…" columns={1} />
         ) : error ? (
           <Section className="space-y-4">
             <p className="text-destructive">{error}</p>
