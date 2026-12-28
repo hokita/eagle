@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Section } from '@/components/ui/section'
 import { LoadingSection } from '@/components/ui/loading-section'
 import { EmptyState } from '@/components/ui/empty-state'
+import { Row, RowList } from '@/components/ui/row-list'
 import AppShell from './AppShell'
 import SettingsSheet from './SettingsSheet'
 import { api, type SavedPhrase } from '@/lib/api'
@@ -58,7 +59,7 @@ function PhraseCard({ phrase, onUpdated, onDeleted }: CardProps) {
   }
 
   return (
-    <Section className="space-y-2">
+    <Row className="space-y-2">
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-base font-bold text-foreground">{phrase.phrase}</h3>
         {!confirming && (
@@ -93,7 +94,7 @@ function PhraseCard({ phrase, onUpdated, onDeleted }: CardProps) {
       {written ? (
         <>
           <p className="text-sm text-muted-foreground">{phrase.meaning}</p>
-          <div className="space-y-1.5 border-t border-border pt-2">
+          <div className="space-y-1.5 pt-1">
             <div className={SECTION_LABEL}>Examples</div>
             <ul className="space-y-1.5" aria-label={`Examples for ${phrase.phrase}`}>
               {phrase.examples.map((example, index) => (
@@ -116,7 +117,7 @@ function PhraseCard({ phrase, onUpdated, onDeleted }: CardProps) {
       <Button variant="outline" size="sm" onClick={rewrite} disabled={rewriting || deleting}>
         {written ? 'New examples' : 'Write meaning'}
       </Button>
-    </Section>
+    </Row>
   )
 }
 
@@ -150,7 +151,7 @@ export default function SavedPhrases({ user }: Props) {
 
   return (
     <AppShell user={user} current="phrases" onOpenSettings={() => setSettingsOpen(true)}>
-      <div className="mx-auto max-w-2xl p-4 md:p-6">
+      <div className="mx-auto max-w-2xl p-4 md:p-6 lg:max-w-6xl">
         <h2 className="mb-1 text-xl font-bold text-foreground">Phrases</h2>
 
         {loading ? (
@@ -175,7 +176,7 @@ export default function SavedPhrases({ user }: Props) {
             <p className="mb-3 text-sm text-muted-foreground">
               {phrases?.length} saved {phrases?.length === 1 ? 'phrase' : 'phrases'} · newest first
             </p>
-            <div className="space-y-5">
+            <RowList aria-label="Saved phrases">
               {phrases?.map(phrase => (
                 <PhraseCard
                   key={phrase.id}
@@ -184,7 +185,7 @@ export default function SavedPhrases({ user }: Props) {
                   onDeleted={remove}
                 />
               ))}
-            </div>
+            </RowList>
           </>
         )}
       </div>

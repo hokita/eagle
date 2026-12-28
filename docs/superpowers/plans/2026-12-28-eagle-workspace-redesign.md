@@ -17,8 +17,8 @@
 | 1 App shell | #78 | merged (85a0b50) |
 | 2 Tokens and sections | #79 | merged (5e101ec) |
 | 3 Translate two-pane | #80 | merged (84a5eb7) |
-| 4 Discussion summary and history detail | | in review |
-| 5 Review lists | | |
+| 4 Discussion summary and history detail | #81 | merged (9535aa8) |
+| 5 Review lists | | in review |
 | 6 Login, settings, loading | | |
 
 One PR per step, each reverting cleanly. Nothing in the API, Firestore data, auth or routes changes.
@@ -229,13 +229,23 @@ Tests written before Task 1.1's code lands fail on main; run them there first to
 
 ## Step 5: Review lists (PR 5)
 
-**Files:** `Mistakes.tsx` (and `Mistakes.test.tsx`, which asserts the current markup), `SavedPhrases.tsx`, `SessionHistory.tsx` list rows, a shared list-row style in `fe/src/components/ui/`.
+**Files:** `Mistakes.tsx`, `SavedPhrases.tsx`, `SessionHistory.tsx`, new `ui/row-list.tsx` (`RowList`, `Row`, `ROW_RULE`), their tests; `e2e/tests/mistakes.spec.ts`.
 
-- Mistakes: at `md` a table with columns Sentence, Correct, Your answers under the "What to work on" insight block; below `md` stacked rows. Heading stays "N sentences to review" (D5).
-- Phrases and History lists use the same row style (rule and spacing, no cards).
-- Empty states: keep #75's `EmptyState` content; restyle to match the rows (D6).
-- [ ] Failing tests first: table headers and row cells in `Mistakes.test.tsx`; row structure in `SavedPhrases.test.tsx` and `SessionHistory.test.tsx`.
-- [ ] Shots: mistakes, phrases, history, each with an empty state.
+- Mistakes: "What to work on" in a grey block (the page's callout), then a table `Sentences to review` with columns Sentence, Correct, Your answers from `md`; below `md` the same table stacks (header hidden, cells as blocks). Heading stays "N sentences to review" (D5).
+- Phrases and History: one `RowList` each (`Saved phrases`, `Past discussions`); rows separated by a rule, no cards.
+- History rows: chevron plus `aria-expanded`, closing the step-2 gap (rows had no affordance besides bold text).
+- All three pages widen to `max-w-6xl` from `lg`, as Translate and the summary do. History detail therefore gets step 4's two columns.
+
+| # | Plan or page said | Built | Why | Trade-off |
+|---|---|---|---|---|
+| R1 | Page: "Pattern across your mistakes" | Keeps "What to work on" | D5 (#76) | — |
+| R2 | Plan: stacked rows below `md` | One `<table>` restyled with `display: block` below `md`, not a second list | One DOM, one set of tests | Some screen readers drop table semantics when a table's display changes; the ✓ and ✗ marks are named images ("Correct answer", "Your answer") so each cell still says what it is |
+| R3 | Plan: restyle empty states to match rows (D6) | Unchanged | They already have no box (step 2) and sit under the page heading | — |
+| R4 | (not planned) | The rule above a phrase's "Examples" removed | Inside a row it read as a row separator | — |
+| R5 | (not planned) | Lists at `max-w-6xl` from `lg` | Mistakes needs the width for three columns; history detail needs it for two; Phrases matches them | Phrase rows are wide on large screens |
+
+- [x] Failing tests first: Mistakes table (column headers, cells, `lang="ja"`, one list item per wrong answer) and named marks; Phrases rows of one list; History rows of one list and `aria-expanded`; `mistakes.spec.ts` (one row at 1280px — failed on main; stacked at 390px).
+- [x] Shots: mistakes, phrases, history, history detail, and their empty, loading and error states, at 1280, 820 and 390px.
 
 ## Step 6: Login, settings, loading (PR 6)
 

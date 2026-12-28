@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Section } from '@/components/ui/section'
 import { LoadingSection } from '@/components/ui/loading-section'
 import { EmptyState } from '@/components/ui/empty-state'
+import { ROW_RULE } from '@/components/ui/row-list'
 import AppShell from './AppShell'
 import SettingsSheet from './SettingsSheet'
 import { api, type Mistake } from '@/lib/api'
@@ -42,6 +43,49 @@ interface Props {
 function mistakesHeading(mistakes: Mistake[] | null): string {
   if (!mistakes || mistakes.length === 0) return 'Mistakes'
   return mistakes.length === 1 ? '1 sentence to review' : `${mistakes.length} sentences to review`
+}
+
+function MistakesTable({ mistakes }: { mistakes: Mistake[] }) {
+  return (
+    <table aria-label="Sentences to review" className="w-full text-left max-md:block">
+      <thead className="max-md:sr-only">
+        <tr className={ROW_RULE}>
+          <th scope="col" className="pb-2 pr-6 text-sm font-semibold text-muted-foreground">
+            Sentence
+          </th>
+          <th scope="col" className="pb-2 pr-6 text-sm font-semibold text-muted-foreground">
+            Correct
+          </th>
+          <th scope="col" className="pb-2 text-sm font-semibold text-muted-foreground">
+            Your answers
+          </th>
+        </tr>
+      </thead>
+      <tbody className="max-md:block max-md:border-t max-md:border-border">
+        {mistakes.map(mistake => (
+          <tr key={mistake.sentence_id} className={`${ROW_RULE} align-top max-md:block max-md:space-y-1 max-md:py-4`}>
+            <td lang="ja" className="py-4 pr-6 text-foreground max-md:block max-md:p-0 md:w-1/3">
+              {mistake.japanese}
+            </td>
+            <td className="py-4 pr-6 text-success-subtle-foreground max-md:block max-md:p-0">
+              <Check role="img" aria-label="Correct answer" className="mr-1.5 inline h-4 w-4 align-[-0.15em]" />
+              {mistake.correct_answer}
+            </td>
+            <td className="py-4 max-md:block max-md:p-0">
+              <ul className="divide-y divide-border">
+                {mistake.wrong_answers.map(wrong => (
+                  <li key={wrong.id} className="py-1 text-destructive-subtle-foreground first:pt-0 last:pb-0">
+                    <X role="img" aria-label="Your answer" className="mr-1.5 inline h-4 w-4 align-[-0.15em]" />
+                    {wrong.incorrect_answer}
+                  </li>
+                ))}
+              </ul>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
 }
 
 export default function Mistakes({ user }: Props) {
@@ -109,7 +153,7 @@ export default function Mistakes({ user }: Props) {
 
   return (
     <AppShell user={user} current="mistakes" onOpenSettings={() => setSettingsOpen(true)}>
-      <div className="mx-auto max-w-2xl p-4 md:p-6">
+      <div className="mx-auto max-w-2xl p-4 md:max-w-none md:p-6 lg:max-w-6xl">
         <h2 className="mb-4 text-xl font-bold text-foreground">{mistakesHeading(mistakes)}</h2>
 
         {loading ? (
@@ -132,44 +176,29 @@ export default function Mistakes({ user }: Props) {
         ) : (
           <div className="space-y-5">
             {(insightLoading || insight || insightError) && (
-              <Section title="What to work on">
+              <section aria-labelledby="insight-title" className="rounded-md bg-muted p-4">
+                <h3 id="insight-title" className="mb-1 text-sm font-semibold text-muted-foreground">
+                  What to work on
+                </h3>
                 {insightLoading ? (
-                  <p className="text-sm text-muted-foreground">Analyzing your mistakes…</p>
+                  <p className="text-muted-foreground">Analyzing your mistakes…</p>
                 ) : insightError ? (
                   <div className="space-y-2">
-                    <p className="text-sm text-destructive">{insightError}</p>
+                    <p className="text-destructive">{insightError}</p>
                     <Button variant="outline" size="sm" onClick={() => loadInsight(mistakes ?? [], language)}>
                       Try Again
                     </Button>
                   </div>
                 ) : (
-                  <div className="text-sm text-foreground">
+                  <div className="text-foreground">
                     <ReactMarkdown components={insightMarkdownComponents} disallowedElements={['a', 'img']}>
                       {insight}
                     </ReactMarkdown>
                   </div>
                 )}
-              </Section>
+              </section>
             )}
-            {mistakes?.map(mistake => (
-              <Section key={mistake.sentence_id} title={mistake.japanese} className="space-y-2">
-                <div className="inline-flex items-start gap-1.5 rounded-md border border-success-subtle-border bg-success-subtle px-2 py-1 text-sm font-medium text-success-subtle-foreground">
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  {mistake.correct_answer}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {mistake.wrong_answers.map(wrong => (
-                    <span
-                      key={wrong.id}
-                      className="inline-flex items-start gap-1.5 rounded-md border border-destructive-subtle-border bg-destructive-subtle px-2 py-1 text-sm text-destructive-subtle-foreground"
-                    >
-                      <X className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      {wrong.incorrect_answer}
-                    </span>
-                  ))}
-                </div>
-              </Section>
-            ))}
+            <MistakesTable mistakes={mistakes ?? []} />
           </div>
         )}
       </div>

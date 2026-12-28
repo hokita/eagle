@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { User } from 'firebase/auth'
-import { MessagesSquare } from 'lucide-react'
+import { ChevronDown, ChevronRight, MessagesSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Section } from '@/components/ui/section'
 import { LoadingSection } from '@/components/ui/loading-section'
 import { EmptyState } from '@/components/ui/empty-state'
+import { Row, RowList } from '@/components/ui/row-list'
 import AppShell from './AppShell'
 import SessionSummary from './SessionSummary'
 import SettingsSheet from './SettingsSheet'
@@ -80,7 +81,7 @@ export default function SessionHistory({ user }: Props) {
 
   return (
     <AppShell user={user} current="history" onOpenSettings={() => setSettingsOpen(true)}>
-      <div className="mx-auto max-w-2xl p-4 md:p-6">
+      <div className="mx-auto max-w-2xl p-4 md:p-6 lg:max-w-6xl">
         <h2 className="mb-4 text-xl font-bold text-foreground">Discussion History</h2>
 
         {error ? (
@@ -101,48 +102,37 @@ export default function SessionHistory({ user }: Props) {
             actionHref="/discussion"
           />
         ) : (
-          <div className="space-y-6">
+          <RowList aria-label="Past discussions">
             {sessions.map(session => {
               const open = openId === session.id
               const detail = open ? details[session.id] : undefined
-              const meta = (
-                <p className="text-sm text-muted-foreground">
-                  <span>{session.topic}</span>
-                  {' · '}
-                  <span>{new Date(session.created_at).toLocaleDateString()}</span>
-                </p>
-              )
+              const Chevron = open ? ChevronDown : ChevronRight
               return (
-                <div key={session.id} className="space-y-3">
-                  {detail ? (
-                    <button
-                      type="button"
-                      onClick={() => toggle(session.id)}
-                      aria-label={session.question_en}
-                      className="w-full text-left"
-                    >
-                      {meta}
-                    </button>
-                  ) : (
-                    <Section>
-                      <button
-                        type="button"
-                        onClick={() => toggle(session.id)}
-                        aria-label={session.question_en}
-                        className="w-full text-left"
-                      >
-                        <p className="font-semibold text-foreground">{session.question_en}</p>
-                        {meta}
-                      </button>
-                    </Section>
-                  )}
+                <Row key={session.id} className="space-y-4">
+                  <button
+                    type="button"
+                    onClick={() => toggle(session.id)}
+                    aria-label={session.question_en}
+                    aria-expanded={open}
+                    className="flex w-full items-start gap-2 rounded-md text-left"
+                  >
+                    <Chevron className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    <span className="space-y-1">
+                      {!detail && <span className="block font-semibold text-foreground">{session.question_en}</span>}
+                      <span className="block text-sm text-muted-foreground">
+                        <span>{session.topic}</span>
+                        {' · '}
+                        <span>{new Date(session.created_at).toLocaleDateString()}</span>
+                      </span>
+                    </span>
+                  </button>
                   {open && detailErrors[session.id] && (
-                    <Section className="space-y-2 text-sm">
+                    <div className="space-y-2">
                       <p className="text-foreground">Couldn&apos;t load this session. Try again.</p>
                       <Button onClick={() => fetchDetail(session.id)} className="w-full">
                         Try Again
                       </Button>
-                    </Section>
+                    </div>
                   )}
                   {detail && (
                     <SessionSummary
@@ -156,10 +146,10 @@ export default function SessionHistory({ user }: Props) {
                       phrases={detail.phrases}
                     />
                   )}
-                </div>
+                </Row>
               )
             })}
-          </div>
+          </RowList>
         )}
       </div>
 
