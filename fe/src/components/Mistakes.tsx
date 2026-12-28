@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { LoadingCard } from '@/components/ui/loading-card'
 import { EmptyState } from '@/components/ui/empty-state'
-import AppHeader from './AppHeader'
+import AppShell from './AppShell'
 import SettingsSheet from './SettingsSheet'
 import { api, type Mistake } from '@/lib/api'
 import { auth } from '@/lib/firebase'
@@ -108,9 +108,8 @@ export default function Mistakes({ user }: Props) {
   }, [loadMistakes])
 
   return (
-    <div className="min-h-screen p-4">
-      <div className="max-w-2xl mx-auto">
-        <AppHeader user={user} onOpenSettings={() => setSettingsOpen(true)} current="mistakes" />
+    <AppShell user={user} current="mistakes" onOpenSettings={() => setSettingsOpen(true)}>
+      <div className="mx-auto max-w-2xl p-4 md:p-6">
         <h2 className="mb-4 text-lg font-bold text-foreground">{mistakesHeading(mistakes)}</h2>
 
         {loading ? (
@@ -198,6 +197,6 @@ export default function Mistakes({ user }: Props) {
           if (mistakes?.length) loadInsight(mistakes, next)
         }}
       />
-    </div>
+    </AppShell>
   )
 }

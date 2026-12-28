@@ -1,0 +1,215 @@
+# Eagle Workspace redesign: implementation plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Move eagle from one 672px column with a header to the approved "Workspace" layout: a left rail on desktop, a bottom tab bar on phone, and two panes for Translate and the discussion summary. Every route stays the same.
+
+**Architecture:** A new `AppShell` client component replaces `AppHeader`. Each page component keeps its own state and `SettingsSheet` and passes `current` and `onOpenSettings` to the shell. The shell is one DOM tree laid out by CSS grid: a rail at `md` (768px) and up, a top bar plus bottom tabs below `md`. Later steps add tokens and a section primitive, then rebuild each screen's body inside the shell.
+
+**Tech Stack:** Next.js 15 static export (`output: "export"`), React 19, Tailwind 4, lucide-react, Vitest + Testing Library (jsdom), Playwright e2e against the Firebase emulators and `api/cmd/e2eserver` (stub AI).
+
+**Spec:** the approved proposal "eagle: recommend the Workspace redesign" (https://claude.ai/artifact/X8vnFn5oyuFLX36Ztn2axp), approved 2026-12-28. The alternative "Notebook" was not chosen.
+
+## Status and what is needed from the reviewer
+
+| Step | PR | State |
+|---|---|---|
+| 1 App shell | this plan ships with it | in review |
+| 2 Tokens and sections | | starts after step 1 merges |
+| 3 Translate two-pane | | |
+| 4 Discussion summary and history detail | | |
+| 5 Review lists | | |
+| 6 Login, settings, loading | | |
+
+One PR per step, each reverting cleanly. Nothing in the API, Firestore data, auth or routes changes.
+
+## Deviations from the proposal page
+
+The page was checked against origin/main `ffdccbd` (2026-12-27). This plan is checked against origin/main `2e1c109` (2026-12-28), which adds PRs #75, #76 and #77. Decisions those PRs made are kept.
+
+| # | Page says | This plan does | Why |
+|---|---|---|---|
+| D1 | Rail shows counts for Mistakes, Phrases, History from the list endpoints | No counts | `AuthGate` is per page (`fe/src/app/*/page.tsx`), so the shell remounts on every navigation: counts would add 3 list requests (`/api/mistakes`, `/api/phrases`, `/api/discussion/sessions`) to every page view. The page allowed dropping them for this reason. Trade-off: the rail no longer hints how much is waiting. |
+| D2 | e2e that look for the Eagle heading (`e2e/tests/helpers.ts:28`, `e2e/tests/mistakes.spec.ts:18`) must change | They stay unchanged | The wordmark stays an `h1` "Eagle" linking to `/`, in both the rail and the phone top bar (only one is visible per width). Pages already use `h2` headings under it. |
+| D3 | Two panes from 1024px, one column for 701-1023px | Rail from 768px (Tailwind `md`); two panes from 1024px (`lg`) | Uses the existing Tailwind breakpoints rather than a custom 701px one. 701-767px gets the phone layout (top bar and tabs). |
+| D4 | Current nav item in blue `#1d4ed8` | Step 1 marks it with the existing neutral `accent` token; blue arrives with the accent token in step 2 | Step 1 changes layout only; step 2 owns colour. |
+| D5 | Mistakes heading "2 sentences you missed", insight label "Pattern across your mistakes" | Keep "N sentences to review" and "What to work on" | Chosen in #76 ("Headings that say what is there"). |
+| D6 | Step 5: "empty states with an action" | Dropped | #75 already gives Mistakes, Phrases and History an `EmptyState` with an action (`fe/src/components/ui/empty-state.tsx`). Step 5 restyles them only. |
+| D7 | Step 6: "loading skeletons match the new panes" | Kept, but starts from #75's static `LoadingCard` (`fe/src/components/ui/loading-card.tsx`) | #75 already removed the pulsing skeletons. |
+| D8 | Translate eyebrow "Translate into English · Level 2 · page 12" | No "page 12" | There is no page number in the data; showing one would invent a number. The eyebrow uses `levelSummary(levels)`. |
+| D9 | Phone top bar shows the wordmark without the logo | Same, and the rail drops the 28px logo too | Follows the approved mock. The logo stays on the login screen and as the favicon. |
+| D10 | "History stays reachable from Discussion" on phone | Kept as it is on main: the "History" link in the Discussion page header (`fe/src/components/DiscussionSession.tsx:127-132`) and "View history" on the summary (`fe/src/components/SummaryView.tsx:46`) | Already there. On `/discussion/history` the phone tab bar highlights Discussion. |
+| D11 | (not on the page) | The Discussion page's own "History" link (`fe/src/components/DiscussionSession.tsx:122-128`) is hidden at `md` and up | The rail already shows History there; two links to the same place side by side repeat a fact. Phone keeps it because the tabs have no History. |
+| D12 | Rail shows the account email in full | Name, or email when there is none, truncated to the rail width | 224px fits about 18 characters; wrapping split the address mid-word. The account menu, one tap away, shows it in full. |
+
+## Global constraints
+
+- Routes stay exactly `/`, `/mistakes`, `/phrases`, `/discussion`, `/discussion/history`.
+- No API, Firestore, auth or settings-storage change.
+- Every feature keeps working: explain follow-up, save phrase, report, settings (levels, AI language), read aloud, discussion flow, history detail.
+- No code comments, no lint suppression, no type escapes (`as unknown`, `as any`, `@ts-*`).
+- Sentence case for every label; one radius token (`rounded-md`, from #77) plus `rounded-full` for avatars; one icon family (lucide); no gradients or glows; one filled primary button per view.
+- Type scale after step 2: 14/16/20/28px (`text-sm`, `text-base`, `text-xl`, `text-[28px]` via a token); small labels stay at 12px only where #73 left them readable.
+- Accent after step 2: `#1d4ed8`, for the primary button and the current nav item only.
+- Phone tab bar is 64px tall (`h-16`) and holds 4 tabs: Translate, Discussion, Mistakes, Phrases.
+- Rail: groups "Practice" (Translate, Discussion) and "Review" (Mistakes, Phrases, History); account (avatar, name or email, Settings) at the bottom.
+- Every PR carries as-is and to-be screenshots (desktop 1280×800 and phone 390×844) of each changed screen, side by side, from a local build, and lists its deviations from the page.
+- Checks before every push: `fe`: `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run knip`, `npm run build`; `api`: `go vet ./...`, `go test ./...` with `FIRESTORE_EMULATOR_HOST` set (emulator tests in `api/internal/app/firestore_repo_test.go`); `e2e`: `npm run knip`, full Playwright suite.
+- Local runs use scratch emulator ports so they don't collide with other apps: auth 9299, Firestore 8281 (websocket 9250), hub 4699, logging 4799, with `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST=http://localhost:9299`. The repo's `firebase.json` (9099/8081) and CI are not changed. Stop every emulator and server you start when the run ends.
+
+## Review Focus
+
+Inputs no task's unit tests reach, most likely to bite first:
+
+1. **Phone, Translate after checking:** the sticky "Next Sentence" bar must sit above the tab bar, not under it. Pinned by the e2e in Task 1.4.
+2. **Desktop, account menu at the bottom of the rail:** the menu must open upward and stay inside the viewport. Pinned by the e2e in Task 1.4.
+3. **768-1023px (tablet):** rail plus one column; content must not slide under the rail. Pinned by the e2e in Task 1.4 (820px viewport).
+4. **Phone, `/discussion/history`:** History has no tab; Discussion must look current and the History link must not be reachable in the tab bar. Pinned by the e2e in Task 1.4 (History hidden at 390px); the Discussion highlight is checked on the screenshots.
+5. **Long content on phone:** the last element of a long page (history detail, phrases) must scroll fully above the tab bar. Covered because the tab bar is a grid row outside the scrolling `main`, not an overlay; checked on the history-detail phone screenshot.
+
+---
+
+## Step 1: App shell (PR 1, includes this plan)
+
+### File structure
+
+| File | Change | Responsibility |
+|---|---|---|
+| `fe/src/components/AppShell.tsx` | create | Grid layout, wordmark, nav (rail and tabs from one list), account row |
+| `fe/src/components/AppShell.test.tsx` | create | Shell behaviour in jsdom |
+| `fe/src/components/AppHeader.tsx`, `AppHeader.test.tsx` | delete | Replaced by the shell |
+| `fe/src/components/UserMenu.tsx` | modify | Menu opens upward at `md` and up |
+| `fe/src/components/Translator.tsx:192-196,315-317` | modify | Wrap body in `AppShell current="translate"` |
+| `fe/src/components/Mistakes.tsx:110-114,201-202` | modify | `current="mistakes"` |
+| `fe/src/components/SavedPhrases.tsx:153-161,208-209` | modify | `current="phrases"` |
+| `fe/src/components/DiscussionSession.tsx:118-126,192-193` | modify | `current="discussion"`; page History link `md:hidden` (D11) |
+| `fe/src/components/SessionHistory.tsx:81-85,179-180` | modify | `current="history"` |
+| `fe/src/components/Translator.test.tsx`, `SessionHistory.test.tsx:60` | modify | Current-item assertions |
+| `fe/src/components/DiscussionSession.test.tsx`, `Mistakes.test.tsx` | modify | Scope the History link and insight list queries to `main`, now that the nav also has links and lists |
+| `e2e/tests/shell.spec.ts` | create | Rail, tabs, account menu, tablet width |
+| `e2e/tests/sticky-action.spec.ts` | modify | Next Sentence above the tab bar |
+
+### Task 1.1: AppShell
+
+**Interfaces:**
+- Produces:
+  ```ts
+  export type ShellSection = 'translate' | 'discussion' | 'mistakes' | 'phrases' | 'history'
+  export default function AppShell(props: {
+    user: User
+    current: ShellSection
+    onOpenSettings: () => void
+    children: React.ReactNode
+  }): JSX.Element
+  ```
+- Layout: root `div` is a grid of height `100dvh`. Below `md`: columns `1fr auto`, rows `auto 1fr auto`: wordmark, account (Settings, avatar), `main` (scrolls), `nav` (tabs). At `md`: columns `14rem 1fr`, rows `auto 1fr auto`: wordmark, nav, account in column 1 with a right rule; `main` spans all rows of column 2. `main` is the only scroll container, so the pages' existing `sticky bottom-0` bars stick above the tabs.
+- Nav: `<nav aria-label="Main">` with two lists labelled by visible group headings "Practice" and "Review" (headings hidden below `md`; lists become `display: contents` so the four tabs share one row). History is hidden below `md`. Icons: `Languages`, `MessagesSquare`, `CircleX`, `Bookmark`, `History`; Settings uses `SlidersHorizontal`.
+- Current item: `aria-current="page"` on the link matching `current`. When `current` is `'history'`, the Discussion link gets the current styling below `md` only (no `aria-current`).
+
+- [ ] **Step 1: Write the failing tests** in `fe/src/components/AppShell.test.tsx`, mocking `@/lib/firebase` and `firebase/auth` as `AppHeader.test.tsx` did:
+  - `renders Eagle as a heading linking home`: `getByRole('heading', { name: 'Eagle' })`; `getByRole('link', { name: 'Eagle' })` has `href="/"`.
+  - `lists the practice sections`: `within(getByRole('list', { name: 'Practice' })).getAllByRole('link')` names are `['Translate', 'Discussion']` with hrefs `['/', '/discussion']`.
+  - `lists the review sections`: list "Review" names `['Mistakes', 'Phrases', 'History']`, hrefs `['/mistakes', '/phrases', '/discussion/history']`.
+  - `marks only the current section as the current page`: `it.each` over all five sections; exactly one link in nav "Main" has `aria-current="page"` and it is the expected one.
+  - `opens settings`: click `button 'Settings'` calls `onOpenSettings` once.
+  - `renders the user menu`: `button 'Account menu'` has text `J` for `displayName: 'Jane'`.
+  - `shows the account name in the rail`: text `Jane` is present (falls back to email when no name).
+  - `renders the page inside the main landmark`: `within(getByRole('main')).getByText('page body')`.
+- [ ] **Step 2: Run** `cd fe && npx vitest run src/components/AppShell.test.tsx`. Expected: FAIL, cannot resolve `./AppShell`.
+- [ ] **Step 3: Implement `AppShell`** in `fe/src/components/AppShell.tsx` as specified above.
+- [ ] **Step 4: Run** the same command. Expected: PASS.
+- [ ] **Step 5: Commit** `Add the app shell: rail on desktop, tabs on phone`.
+
+### Task 1.2: Pages use the shell; AppHeader goes
+
+- [ ] **Step 1: Write the failing tests:**
+  - `Translator.test.tsx`: `marks Translate as the current page`: after the sentence loads, `getByRole('link', { name: 'Translate' })` has `aria-current="page"`.
+  - `SessionHistory.test.tsx:60`: change the expected current link from Discussion to History.
+- [ ] **Step 2: Run** `cd fe && npx vitest run src/components/Translator.test.tsx src/components/SessionHistory.test.tsx`. Expected: FAIL (no Translate link; Discussion is current).
+- [ ] **Step 3: Replace** `<div className="min-h-screen p-4"><div className="mx-auto max-w-2xl"><AppHeader …/>` with `<AppShell user={user} current="…" onOpenSettings={() => setSettingsOpen(true)}><div className="mx-auto max-w-2xl p-4 md:p-6">` in the five page components; keep each body and its `SettingsSheet` unchanged inside the shell. Delete `AppHeader.tsx` and `AppHeader.test.tsx`.
+- [ ] **Step 4: Run** `cd fe && npm test && npx tsc --noEmit && npm run lint && npm run knip`. Expected: all pass, knip reports nothing.
+- [ ] **Step 5: Commit** `Put every page inside the app shell`.
+
+### Task 1.3: Account menu opens upward in the rail
+
+- [ ] **Step 1: Write the failing e2e** in `e2e/tests/shell.spec.ts`: `the account menu opens inside the viewport on desktop`: sign in (1280×720 default), click `Account menu`, the `menu` bounding box has `y >= 0` and `y + height <= innerHeight`.
+- [ ] **Step 2: Run** the e2e suite (see Global constraints). Expected: this test FAILS (menu opens below the rail's bottom row).
+- [ ] **Step 3: Change** `UserMenu.tsx` menu placement: below and right-aligned under `md`; `md:bottom-full md:mb-2 md:left-0` and no top margin at `md`.
+- [ ] **Step 4: Run** again. Expected: PASS.
+- [ ] **Step 5: Commit** `Open the account menu upward from the rail`.
+
+### Task 1.4: Shell behaviour at each width (e2e)
+
+Tests written before Task 1.1's code lands fail on main; run them there first to see them fail.
+
+- [ ] **Step 1: Write the failing e2e tests:**
+  - `shell.spec.ts` › `the rail links to history on desktop`: click `link 'History'` in nav "Main"; `heading 'Discussion History'` visible; that link has `aria-current="page"`.
+  - `shell.spec.ts` › `the phone tab bar shows four tabs` (390×844): in nav "Main", links `Translate`, `Discussion`, `Mistakes`, `Phrases` are visible and `History` is hidden.
+  - `shell.spec.ts` › `content starts right of the rail at tablet width` (820×1000): `main` left edge ≥ nav right edge, and the Japanese sentence is visible.
+  - `sticky-action.spec.ts` › `the action row sits above the tab bar`: after an incorrect check, `Next Sentence` bottom ≤ nav "Main" top.
+  - `shell.spec.ts` › `the discussion page leaves the history link to the rail` (desktop): exactly one visible "History" link (D11).
+  - `shell.spec.ts` › `the discussion page links to history` (phone): the page's History link opens "Discussion History".
+- [ ] **Step 2: Run** the suite on the branch before Task 1.1 (or on main). Expected: the four tests FAIL.
+- [ ] **Step 3:** No new code: Tasks 1.1-1.3 make them pass.
+- [ ] **Step 4: Run** the full e2e suite. Expected: all PASS, including the unchanged `helpers.ts` and `mistakes.spec.ts` (D2).
+- [ ] **Step 5: Commit** with the task that made each pass.
+
+### Task 1.5: Verify and open the PR
+
+- [ ] Run every check in Global constraints; run unslop-code's and unslop-ui's mechanical self-checks on `fe/src`.
+- [ ] Capture to-be shots of every screen (translate, translate review, settings, mistakes, phrases, discussion, discussion summary, history, history detail, login) at desktop, tablet and phone from a local build; pair each with the as-is shot from `2e1c109`.
+- [ ] Open the PR with the side-by-side shots, the deviations D1-D4 and D9-D12, and the checks run.
+
+---
+
+## Step 2: Tokens and sections (PR 2)
+
+**Files:** `fe/src/app/globals.css`, `fe/src/components/ui/section.tsx` (create, with test), `fe/src/components/ui/button.tsx`, `fe/src/components/ui/card.tsx` (delete once unused), `fe/src/components/AppShell.tsx` (current item in accent), every component that imports `Card`.
+
+**Interfaces:** `Section({ title?: string; titleLevel?: 2 | 3; children; className? })` renders `<section>` with a top rule (`border-t`) and vertical spacing, no border box. Tokens: `--accent-brand: #1d4ed8` mapped to `bg-brand`/`text-brand` (the existing `--accent` is shadcn's neutral hover colour and keeps that meaning); `--primary` moves to the brand blue so `Button` default is the one blue primary.
+
+- [ ] Failing test `section.test.tsx`: renders a `region` named by its title; no `border` class except `border-t`.
+- [ ] Failing test `AppShell.test.tsx`: none needed for colour; covered by screenshots and the contrast probe.
+- [ ] Replace `Card`/`CardContent`/`CardHeader`/`CardTitle` usages with `Section` or plain spacing; delete `card.tsx` when knip reports it unused.
+- [ ] Contrast probe: `#1d4ed8` on white is 6.70:1; white on `#1d4ed8` is 6.70:1; muted text `#666666` on white is 5.74:1. Recompute any new pair with a script and list results in the PR.
+- [ ] Screenshots of every screen before and after.
+
+## Step 3: Translate two-pane (PR 3)
+
+**Files:** `fe/src/components/Translator.tsx` (split if it passes ~400 lines), `QuestionCard.tsx` (becomes a prompt header: eyebrow `Translate into English · Level {levelSummary}`, large Japanese sentence, read-aloud button, `Correct n · Incorrect n`), `ReviewPanel.tsx`, `SavePhraseForm.tsx`, their tests.
+
+**Layout:** at `lg` a two-column grid inside `main`: left = prompt and answer; right = before checking, the hint "Check your translation to see the correction, an explanation and your earlier attempts here."; after checking, verdict ("Not quite: N words differ" / correct), You wrote / Correct diff, Why (explanation, follow-up thread and ask box), earlier attempts, save phrase, then the action row (Next sentence as the one primary, Report as ghost). Below `lg`: one column in that order, with the action row sticky above the tab bar.
+
+- [ ] Failing tests first in `Translator.test.tsx` / `ReviewPanel.test.tsx` for each changed string and order (verdict copy with the differing-word count from `diffWords`, eyebrow text, the hint before checking).
+- [ ] Keep: explain, follow-up (max 5 turns of history), save phrase, report, read aloud, Ctrl+Enter to check, capitalising on blur.
+- [ ] e2e: `incorrect-explain.spec.ts`, `correct-answer.spec.ts`, `report-next.spec.ts`, `sticky-action.spec.ts` keep passing; update copy they assert (e.g. "Not quite right. Try again!") in the same commit as the copy change, test first.
+- [ ] Shots: translate, incorrect, explain with follow-up, correct, at desktop, tablet, phone.
+
+## Step 4: Discussion summary and history detail (PR 4)
+
+**Files:** `SummaryView.tsx`, `SessionSummary.tsx`, `Transcript.tsx`, `ChatTranscript.tsx`, `PhraseList.tsx`, `SessionHistory.tsx`, tests; `e2e/tests/discussion.spec.ts`.
+
+**Layout:** eyebrow `{topic} · finished`, the question as the page `h2`. At `lg`, left: "Your N answers, rewritten" (each user message with its refinement under it), then "What you wanted to say" (reflection). Right: "Why it sounded unnatural" (why, then "Fix:" line), "N phrases to keep" (phrase, meaning, example), then Next question (primary) and View history (outline). The full chat transcript stays reachable on history detail. Below `lg`: one column, actions sticky above the tab bar.
+
+- [ ] Failing tests first for headings and order in `SessionSummary.test.tsx` and `SummaryView.test.tsx`.
+- [ ] `discussion.spec.ts:48` asserts the heading "Discussion History": keep that heading unless a test-first commit changes both.
+- [ ] Shots: conversation, summary, history list, history detail.
+
+## Step 5: Review lists (PR 5)
+
+**Files:** `Mistakes.tsx` (and `Mistakes.test.tsx`, which asserts the current markup), `SavedPhrases.tsx`, `SessionHistory.tsx` list rows, a shared list-row style in `fe/src/components/ui/`.
+
+- Mistakes: at `md` a table with columns Sentence, Correct, Your answers under the "What to work on" insight block; below `md` stacked rows. Heading stays "N sentences to review" (D5).
+- Phrases and History lists use the same row style (rule and spacing, no cards).
+- Empty states: keep #75's `EmptyState` content; restyle to match the rows (D6).
+- [ ] Failing tests first: table headers and row cells in `Mistakes.test.tsx`; row structure in `SavedPhrases.test.tsx` and `SessionHistory.test.tsx`.
+- [ ] Shots: mistakes, phrases, history, each with an empty state.
+
+## Step 6: Login, settings, loading (PR 6)
+
+**Files:** `LoginScreen.tsx`, `SettingsSheet.tsx`, `ui/sheet.tsx`, `ui/segmented.tsx`, `ui/loading-card.tsx`, tests.
+
+- Login and the settings sheet use step 2's tokens, type scale and section primitive.
+- Loading: one static placeholder per screen shaped like the final panes (left prompt block and right feedback block on Translate at `lg`), keeping #75's no-pulse rule (D7).
+- [ ] Failing tests first where markup or copy changes (`LoginScreen.test.tsx`, `SettingsSheet.test.tsx`, a loading test per screen asserting `role="status"` and its label).
+- [ ] Shots: login, settings, each screen's loading state.

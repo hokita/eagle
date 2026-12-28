@@ -53,11 +53,12 @@ describe('SessionHistory', () => {
     expect(container.querySelector('.animate-spin')).toBeNull()
   })
 
-  it('marks the Discussion link as the current page', async () => {
+  it('marks the History link as the current page', async () => {
     vi.mocked(api.listDiscussionSessions).mockResolvedValue({ sessions: [summary] })
     render(<SessionHistory user={user} />)
     await screen.findByText('Who is responsible?')
-    expect(screen.getByRole('link', { name: 'Discussion' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Discussion' })).not.toHaveAttribute('aria-current')
   })
 
   it('lists completed sessions', async () => {

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { LoadingCard } from '@/components/ui/loading-card'
 import { EmptyState } from '@/components/ui/empty-state'
-import AppHeader from './AppHeader'
+import AppShell from './AppShell'
 import SettingsSheet from './SettingsSheet'
 import { api, type SavedPhrase } from '@/lib/api'
 import { useSettings } from '@/lib/useSettings'
@@ -151,13 +151,8 @@ export default function SavedPhrases({ user }: Props) {
   const remove = (id: string) => setPhrases(prev => prev?.filter(p => p.id !== id) ?? null)
 
   return (
-    <div className="min-h-screen p-4">
-      <div className="mx-auto max-w-2xl">
-        <AppHeader
-          user={user}
-          onOpenSettings={() => setSettingsOpen(true)}
-          current="phrases"
-        />
+    <AppShell user={user} current="phrases" onOpenSettings={() => setSettingsOpen(true)}>
+      <div className="mx-auto max-w-2xl p-4 md:p-6">
         <h2 className="mb-1 text-lg font-bold text-foreground">Phrases</h2>
 
         {loading ? (
@@ -206,6 +201,6 @@ export default function SavedPhrases({ user }: Props) {
         language={language}
         onLanguageChange={setLanguage}
       />
-    </div>
+    </AppShell>
   )
 }

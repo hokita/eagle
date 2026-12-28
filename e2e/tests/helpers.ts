@@ -1,4 +1,4 @@
-import { Page, expect } from '@playwright/test'
+import { Locator, Page, expect } from '@playwright/test'
 
 const TEST_EMAIL = 'e2e-test@example.com'
 
@@ -27,6 +27,13 @@ export async function signInAndGetSentence(page: Page): Promise<SentenceData> {
   ])
   await expect(page.getByRole('heading', { name: 'Eagle' })).toBeVisible()
   return response.json()
+}
+
+export async function boxOf(locator: Locator) {
+  await locator.waitFor()
+  const box = await locator.boundingBox()
+  if (!box) throw new Error(`${locator} has no bounding box`)
+  return box
 }
 
 export const MCP_TOKEN = 'e2e-mcp-token-0123456789abcdef0123456789abcdef0123456789abcdef'

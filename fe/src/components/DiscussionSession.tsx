@@ -6,7 +6,7 @@ import type { User } from 'firebase/auth'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { LoadingCard } from '@/components/ui/loading-card'
-import AppHeader from './AppHeader'
+import AppShell from './AppShell'
 import SettingsSheet from './SettingsSheet'
 import ChatTranscript from './ChatTranscript'
 import ReflectionPrompt from './ReflectionPrompt'
@@ -116,18 +116,13 @@ export default function DiscussionSession({ user }: Props) {
     transcript[transcript.length - 1].role === 'user'
 
   return (
-    <div className="min-h-screen p-4">
-      <div className="max-w-2xl mx-auto">
-        <AppHeader
-          user={user}
-          onOpenSettings={() => setSettingsOpen(true)}
-          current="discussion"
-        />
+    <AppShell user={user} current="discussion" onOpenSettings={() => setSettingsOpen(true)}>
+      <div className="mx-auto max-w-2xl p-4 md:p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold text-foreground">Discussion</h2>
           <Link
             href="/discussion/history"
-            className="rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            className="rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground md:hidden"
           >
             History
           </Link>
@@ -190,6 +185,6 @@ export default function DiscussionSession({ user }: Props) {
         language={language}
         onLanguageChange={setLanguage}
       />
-    </div>
+    </AppShell>
   )
 }
