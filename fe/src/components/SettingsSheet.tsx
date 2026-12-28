@@ -14,6 +14,9 @@ interface SettingsSheetProps {
   onLanguageChange: (language: ExplainLanguage) => void
 }
 
+const LEVEL_CHIP_FOCUS_RING =
+  'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-card'
+
 const LANGUAGE_OPTIONS = [
   { value: 'en', label: 'English' },
   { value: 'ja', label: '日本語' },
@@ -37,11 +40,11 @@ export default function SettingsSheet({
               return (
                 <label
                   key={n}
-                  className={
+                  className={`${LEVEL_CHIP_FOCUS_RING} ${
                     checked
                       ? 'relative cursor-pointer rounded-full border border-foreground bg-foreground px-3 py-1 text-sm font-semibold text-background'
                       : 'relative cursor-pointer rounded-full border border-border bg-card px-3 py-1 text-sm text-muted-foreground'
-                  }
+                  }`}
                 >
                   <input
                     type="checkbox"
