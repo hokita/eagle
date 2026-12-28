@@ -1,5 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test'
-import { signInAndGetSentence } from './helpers'
+import { boxOf, signInAndGetSentence } from './helpers'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
 const RING_OUTSIDE = 6
@@ -185,6 +185,26 @@ test.describe('every focus ring shows all four edges', () => {
     await signInAndGetSentence(page)
     await page.getByRole('button', { name: 'Settings' }).click()
     expect(await clippedRings(page, page.getByRole('dialog', { name: 'Settings' }))).toEqual([])
+  })
+
+  test.describe('phone', () => {
+    test.use({ viewport: { width: 390, height: 664 } })
+
+    test('a field focused while partly under the action bar scrolls clear of it', async ({ page }) => {
+      await signInAndGetSentence(page)
+      await page.getByLabel('Your English translation').fill('This is definitely the wrong answer')
+      await page.getByRole('button', { name: 'Check translation' }).click()
+      await page.getByRole('button', { name: 'Explain' }).click()
+      const field = page.getByLabel('Your question about this explanation')
+      const actionsTop = (await boxOf(page.getByRole('button', { name: 'Next sentence' }))).y
+      await field.evaluate((node, bottomUnderTheBar) => {
+        const main = node.closest('main')
+        if (!main) throw new Error('field is not inside main')
+        main.scrollTop += node.getBoundingClientRect().bottom - bottomUnderTheBar
+      }, actionsTop + 10)
+
+      expect((await missingSides(page, field)).missing).toEqual([])
+    })
   })
 
   test('account menu', async ({ page }) => {
