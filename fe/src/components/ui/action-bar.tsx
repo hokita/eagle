@@ -7,7 +7,7 @@ interface ActionBarProps {
 
 export function ActionBar({ error, children }: ActionBarProps) {
   return (
-    <div className="sticky bottom-0 bg-background pb-4 pt-3">
+    <div className="sticky bottom-0 mt-1 bg-background pb-4 pt-2">
       {error && (
         <p
           role="alert"

@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test'
 import { MCP_OWNER_UID, MCP_TOKEN } from './tests/helpers'
 
 const API_PORT = 8080
@@ -14,6 +14,10 @@ export default defineConfig({
     baseURL: `http://localhost:${FRONTEND_PORT}`,
     trace: 'retain-on-failure',
   },
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'webkit-iphone', use: { ...devices['iPhone 15'] }, testMatch: 'focus-ring.spec.ts' },
+  ],
   webServer: [
     {
       command: 'go run ./cmd/e2eserver',
