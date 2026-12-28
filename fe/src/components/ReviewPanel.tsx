@@ -2,12 +2,12 @@
 
 import { Fragment, useMemo, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
-import { Check, CheckCircle, X, XCircle } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { Section } from '@/components/ui/section'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import type { AnswerHistory, FollowUpTurn } from '@/lib/api'
-import { diffWords, type DiffWord } from '@/lib/diffWords'
+import { diffWords, type DiffWord, type WordDiff } from '@/lib/diffWords'
 import { SECTION_LABEL } from '@/components/ui/section-label'
 
 const explanationMarkdownComponents = {
@@ -43,16 +43,20 @@ interface ReviewPanelProps {
 
 const MAX_QUESTION_LENGTH = 500
 
-const SECTION = 'space-y-1 text-sm'
+const CHANGED = 'rounded-md px-0.5 font-bold'
+const WRONG_WORD = `${CHANGED} bg-destructive-subtle-border text-destructive-subtle-foreground line-through`
+const RIGHT_WORD = `${CHANGED} bg-success-subtle-border text-success-subtle-foreground`
 
-const ROW = 'rounded-md border py-1 pr-2 pl-7 -indent-5'
-const ICON = 'mr-1.5 inline-block h-3.5 w-3.5 align-[-0.15em]'
-const WRONG = `${ROW} border-destructive-subtle-border bg-destructive-subtle text-destructive-subtle-foreground`
-const RIGHT = `${ROW} border-success-subtle-border bg-success-subtle text-success-subtle-foreground`
+function differingWordCount({ user, correct }: WordDiff): number {
+  const changed = (words: DiffWord[]) => words.filter(word => word.changed).length
+  return Math.max(changed(user), changed(correct))
+}
 
-const CHANGED = 'rounded-md px-0.5 font-bold text-inherit'
-const WRONG_WORD = `${CHANGED} bg-destructive-subtle-border`
-const RIGHT_WORD = `${CHANGED} bg-success-subtle-border`
+function incorrectVerdict(diff: WordDiff): string {
+  const count = differingWordCount(diff)
+  if (count === 0) return 'Not quite'
+  return count === 1 ? 'Not quite: 1 word differs' : `Not quite: ${count} words differ`
+}
 
 function DiffSentence({ words, wordClassName }: { words: DiffWord[]; wordClassName: string }) {
   return (
@@ -95,7 +99,7 @@ function FollowUpThread({
   }
 
   return (
-    <div className="mt-3 space-y-2 border-t border-border pt-3">
+    <div className="mt-3 space-y-2">
       {followUps.map((turn, index) => (
         <div key={index} className="space-y-2">
           <div className="text-right">
@@ -118,7 +122,7 @@ function FollowUpThread({
         <Textarea
           value={draft}
           onChange={e => setDraft(e.target.value)}
-          placeholder="Ask anything about this explanation..."
+          placeholder="Ask about this explanation"
           maxLength={MAX_QUESTION_LENGTH}
           disabled={asking}
           onKeyDown={e => {
@@ -164,42 +168,33 @@ export default function ReviewPanel({
   )
 
   return (
-    <Section className="space-y-4">
-      <div
-        className={
-          correct
-            ? 'inline-flex items-center gap-1.5 rounded-full border border-success-subtle-border bg-success-subtle px-3 py-1 text-sm font-semibold text-success-subtle-foreground'
-            : 'inline-flex items-center gap-1.5 rounded-full border border-destructive-subtle-border bg-destructive-subtle px-3 py-1 text-sm font-semibold text-destructive-subtle-foreground'
-        }
-      >
-        {correct ? <CheckCircle className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
-        {correct ? 'Correct! Well done!' : 'Not quite right. Try again!'}
-      </div>
-
-      <div className={SECTION}>
-        {!correct && (
-          <>
-            <div className={`${SECTION_LABEL} mb-1`}>You wrote</div>
-            <p className={WRONG}>
-              <X className={ICON} aria-hidden="true" />
-              <DiffSentence words={diff.user} wordClassName={WRONG_WORD} />
-            </p>
-          </>
-        )}
-        <div className={`${SECTION_LABEL} mb-1 ${correct ? '' : 'mt-2'}`}>Correct</div>
-        <p className={RIGHT}>
-          <Check className={ICON} aria-hidden="true" />
-          {correct ? (
-            correctAnswer
-          ) : (
-            <DiffSentence words={diff.correct} wordClassName={RIGHT_WORD} />
-          )}
+    <>
+      <Section className="space-y-3">
+        <p
+          role="status"
+          className={`flex items-center gap-2 text-xl font-semibold ${correct ? 'text-success-subtle-foreground' : 'text-destructive-subtle-foreground'}`}
+        >
+          {correct ? <Check className="h-5 w-5" aria-hidden="true" /> : <X className="h-5 w-5" aria-hidden="true" />}
+          {correct ? 'Correct' : incorrectVerdict(diff)}
         </p>
-      </div>
+        <div className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-2">
+          {!correct && (
+            <>
+              <div className={SECTION_LABEL}>You wrote</div>
+              <p>
+                <DiffSentence words={diff.user} wordClassName={WRONG_WORD} />
+              </p>
+              <div className={SECTION_LABEL}>Correct</div>
+            </>
+          )}
+          <p className={correct ? 'col-span-2' : undefined}>
+            {correct ? correctAnswer : <DiffSentence words={diff.correct} wordClassName={RIGHT_WORD} />}
+          </p>
+        </div>
+      </Section>
 
       {!correct && (
-        <div className={SECTION}>
-          <div className={SECTION_LABEL}>Explanation</div>
+        <Section title="Why" className="space-y-2">
           {explainIdle && (
             <Button variant="outline" size="sm" onClick={onExplain}>
               Explain
@@ -225,22 +220,20 @@ export default function ReviewPanel({
               />
             </div>
           )}
-        </div>
+        </Section>
       )}
 
       {histories.length > 0 && (
-        <div className={SECTION}>
-          <div className={SECTION_LABEL}>Previous attempts ({histories.length})</div>
-          <ul className="space-y-1.5">
+        <Section title={`Your earlier attempts (${histories.length})`}>
+          <ul className="divide-y divide-border">
             {historyDiffs.map(({ id, words }) => (
-              <li key={id} className={WRONG}>
-                <X className={ICON} aria-hidden="true" />
+              <li key={id} className="py-2 first:pt-0 last:pb-0">
                 <DiffSentence words={words} wordClassName={WRONG_WORD} />
               </li>
             ))}
           </ul>
-        </div>
+        </Section>
       )}
-    </Section>
+    </>
   )
 }

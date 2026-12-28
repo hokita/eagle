@@ -8,7 +8,6 @@ import {
   loadStoredLanguage,
   levelsForRequest,
   toggleLevel,
-  levelSummary,
   useSettings,
 } from './useSettings'
 
@@ -80,20 +79,6 @@ describe('toggleLevel', () => {
     const levels = [1, 2, 3]
     toggleLevel(levels, 2)
     expect(levels).toEqual([1, 2, 3])
-  })
-})
-
-describe('levelSummary', () => {
-  it('reads All when every level is selected', () => {
-    expect(levelSummary(LEVELS)).toBe('All')
-  })
-
-  it('reads All when no level is selected, because that also means any level', () => {
-    expect(levelSummary([])).toBe('All')
-  })
-
-  it('lists a subset in ascending order', () => {
-    expect(levelSummary([3, 1])).toBe('1, 3')
   })
 })
 

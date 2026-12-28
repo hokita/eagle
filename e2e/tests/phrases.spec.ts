@@ -8,11 +8,11 @@ test('a phrase saved after checking an answer shows on the Phrases page with its
   const phrase = sentence.english.replace(/\.$/, '').split(' ').slice(0, 2).join(' ')
 
   await page.getByLabel('Your English translation').fill(sentence.english)
-  await page.getByRole('button', { name: 'Check Translation' }).click()
-  await expect(page.getByText('Correct! Well done!')).toBeVisible()
+  await page.getByRole('button', { name: 'Check translation' }).click()
+  await expect(page.getByRole('status').getByText('Correct', { exact: true })).toBeVisible()
 
   await page.getByLabel('Phrase', { exact: true }).fill(phrase)
-  await page.getByRole('button', { name: 'Save Phrase' }).click()
+  await page.getByRole('button', { name: 'Save phrase' }).click()
   const saved = page.getByRole('list', { name: 'Saved phrases' })
   await expect(saved).toContainText(phrase)
   await expect(saved).toContainText(`Stub meaning of ${phrase}`)

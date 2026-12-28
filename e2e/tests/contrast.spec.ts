@@ -55,20 +55,20 @@ function rendered(locator: Locator): Promise<Rendered> {
   })
 }
 
-test('Check Translation is the blue primary button', async ({ page }) => {
+test('Check translation is the blue primary button', async ({ page }) => {
   await signInAndGetSentence(page)
 
   await page.getByLabel('Your English translation').fill('It is raining today.')
 
-  const button = page.getByRole('button', { name: 'Check Translation' })
+  const button = page.getByRole('button', { name: 'Check translation' })
   await expect.poll(async () => (await rendered(button)).background).toBe(ACCENT)
   expect((await rendered(button)).ratio).toBeGreaterThanOrEqual(4.5)
 })
 
-test('a disabled Check Translation stays readable', async ({ page }) => {
+test('a disabled Check translation stays readable', async ({ page }) => {
   await signInAndGetSentence(page)
 
-  const button = page.getByRole('button', { name: 'Check Translation' })
+  const button = page.getByRole('button', { name: 'Check translation' })
   await expect(button).toBeDisabled()
 
   expect((await rendered(button)).ratio).toBeGreaterThanOrEqual(4.5)

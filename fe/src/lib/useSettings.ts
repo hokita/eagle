@@ -39,12 +39,6 @@ export function toggleLevel(levels: number[], n: number): number[] {
     : [...levels, n].sort((a, b) => a - b)
 }
 
-export function levelSummary(levels: number[]): string {
-  return levels.length === 0 || levels.length === LEVELS.length
-    ? 'All'
-    : [...levels].sort((a, b) => a - b).join(', ')
-}
-
 export function useSettings() {
   const [levels, setLevelsState] = useState<number[]>(LEVELS)
   const [language, setLanguageState] = useState<ExplainLanguage>('en')

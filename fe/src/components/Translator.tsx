@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react'
 import type { User } from 'firebase/auth'
 import { Button } from '@/components/ui/button'
 import { Section } from '@/components/ui/section'
@@ -18,12 +18,24 @@ import {
   useSettings,
   loadStoredLevels,
   levelsForRequest,
-  levelSummary,
   type ExplainLanguage,
 } from '@/lib/useSettings'
 
 interface Props {
   user: User
+}
+
+function ActionBar({ error, children }: { error: string | null; children: ReactNode }) {
+  return (
+    <div className="sticky bottom-0 bg-background pb-4 pt-3">
+      {error && (
+        <p role="alert" className="mb-2 rounded-md border border-destructive-subtle-border bg-destructive-subtle px-3 py-2 text-sm text-destructive-subtle-foreground">
+          {error}
+        </p>
+      )}
+      {children}
+    </div>
+  )
 }
 
 const MAX_FOLLOW_UP_HISTORY = 5
@@ -191,8 +203,7 @@ export default function Translator({ user }: Props) {
 
   return (
     <AppShell user={user} current="translate" onOpenSettings={() => setSettingsOpen(true)}>
-      <div className="mx-auto max-w-2xl p-4 md:p-6">
-
+      <div className="mx-auto max-w-2xl p-4 md:p-6 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-10">
         {loading ? (
           <LoadingSection label="Loading a sentence…" />
         ) : error || !currentSentence ? (
@@ -204,110 +215,105 @@ export default function Translator({ user }: Props) {
           </Section>
         ) : (
           <>
-            <div className="space-y-5">
-              <QuestionCard
-                sentence={currentSentence}
-                correctCount={correctCount}
-                incorrectCount={incorrectCount}
-                levelSummary={levelSummary(levels)}
-                isSpeaking={isSpeaking}
-                onSpeak={() => speakJapanese(currentSentence.japanese, setIsSpeaking)}
-              />
-
-              {!showAnswer ? (
-                <Section>
-                  <form
-                    onSubmit={e => {
-                      e.preventDefault()
-                      if (userTranslation.trim()) checkTranslation()
-                    }}
-                    className="space-y-2"
-                  >
-                    <Label htmlFor="translation">Your translation</Label>
-                    <Textarea
-                      id="translation"
-                      value={userTranslation}
-                      onChange={e => setUserTranslation(e.target.value)}
-                      placeholder="Enter your translation here..."
-                      onBlur={e => {
-                        if (e.target.value.trim()) {
-                          setUserTranslation(capitalizeFirstLetter(e.target.value.trim()))
-                        }
-                      }}
-                      onKeyDown={e => {
-                        if (e.key === 'Enter' && e.ctrlKey && userTranslation.trim()) {
-                          checkTranslation()
-                        }
-                      }}
-                      aria-label="Your English translation"
-                      aria-required="true"
-                    />
-                  </form>
-                </Section>
-              ) : (
-                feedback && (
-                  <>
-                    <ReviewPanel
-                      feedback={feedback}
-                      userAnswer={userTranslation}
-                      correctAnswer={currentSentence.english}
-                      histories={histories}
-                      explanation={explanation}
-                      explaining={explaining}
-                      explainError={explainError}
-                      onExplain={() => explainAnswer(language)}
-                      followUps={followUps}
-                      asking={asking}
-                      askError={askError}
-                      onAsk={askFollowUp}
-                    />
-                    <SavePhraseForm sentenceId={currentSentence.id} />
-                  </>
-                )
-              )}
-            </div>
-
-            <div className="sticky bottom-0 bg-background pb-4 pt-3">
-              {actionError && (
-                <p role="alert" className="mb-2 rounded-md border border-destructive-subtle-border bg-destructive-subtle px-3 py-2 text-sm text-destructive-subtle-foreground">
-                  {actionError}
-                </p>
-              )}
-              {!showAnswer ? (
-                <Button
-                  onClick={checkTranslation}
-                  disabled={!userTranslation.trim()}
-                  className="w-full"
+            <div>
+              <div className="space-y-5">
+                <QuestionCard
+                  sentence={currentSentence}
+                  correctCount={correctCount}
+                  incorrectCount={incorrectCount}
+                  isSpeaking={isSpeaking}
+                  onSpeak={() => speakJapanese(currentSentence.japanese, setIsSpeaking)}
+                />
+                <form
+                  onSubmit={e => {
+                    e.preventDefault()
+                    if (userTranslation.trim()) checkTranslation()
+                  }}
+                  className="space-y-2"
                 >
-                  Check Translation
-                </Button>
-              ) : (
-                <div className="flex gap-2">
-                  <Button onClick={nextSentence} className="flex-1">
-                    Next Sentence
+                  <Label htmlFor="translation">Your translation</Label>
+                  <Textarea
+                    id="translation"
+                    value={userTranslation}
+                    readOnly={showAnswer}
+                    onChange={e => setUserTranslation(e.target.value)}
+                    placeholder="Type the English sentence"
+                    onBlur={e => {
+                      if (!showAnswer && e.target.value.trim()) {
+                        setUserTranslation(capitalizeFirstLetter(e.target.value.trim()))
+                      }
+                    }}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter' && e.ctrlKey && !showAnswer && userTranslation.trim()) {
+                        checkTranslation()
+                      }
+                    }}
+                    className="read-only:resize-none read-only:bg-muted"
+                    aria-label="Your English translation"
+                    aria-required="true"
+                  />
+                </form>
+              </div>
+              {!showAnswer && (
+                <ActionBar error={actionError}>
+                  <Button onClick={checkTranslation} disabled={!userTranslation.trim()} className="w-full lg:w-auto">
+                    Check translation
                   </Button>
-                  <Button
-                    variant="ghost"
-                    onClick={() => reportSentence(currentSentence.id)}
-                    disabled={isReported}
-                  >
-                    {isReported ? 'Reported' : 'Report'}
-                  </Button>
-                </div>
+                </ActionBar>
               )}
             </div>
+
+            {showAnswer && feedback ? (
+              <div className="max-lg:mt-5 max-lg:border-t max-lg:border-border max-lg:pt-5">
+                <div className="space-y-5">
+                  <ReviewPanel
+                    feedback={feedback}
+                    userAnswer={userTranslation}
+                    correctAnswer={currentSentence.english}
+                    histories={histories}
+                    explanation={explanation}
+                    explaining={explaining}
+                    explainError={explainError}
+                    onExplain={() => explainAnswer(language)}
+                    followUps={followUps}
+                    asking={asking}
+                    askError={askError}
+                    onAsk={askFollowUp}
+                  />
+                  <SavePhraseForm sentenceId={currentSentence.id} />
+                </div>
+                <ActionBar error={actionError}>
+                  <div className="flex gap-2">
+                    <Button onClick={nextSentence} className="flex-1 lg:flex-none">
+                      Next sentence
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      onClick={() => reportSentence(currentSentence.id)}
+                      disabled={isReported}
+                    >
+                      {isReported ? 'Reported' : 'Report a problem'}
+                    </Button>
+                  </div>
+                </ActionBar>
+              </div>
+            ) : (
+              <p className="hidden rounded-md border border-dashed border-border p-4 text-muted-foreground lg:block">
+                Check your translation to see the correction, an explanation and your earlier attempts here.
+              </p>
+            )}
           </>
         )}
-
-        <SettingsSheet
-          open={settingsOpen}
-          onClose={() => setSettingsOpen(false)}
-          levels={levels}
-          onLevelsChange={handleLevelsChange}
-          language={language}
-          onLanguageChange={handleLanguageChange}
-        />
       </div>
+
+      <SettingsSheet
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        levels={levels}
+        onLevelsChange={handleLevelsChange}
+        language={language}
+        onLanguageChange={handleLanguageChange}
+      />
     </AppShell>
   )
 }

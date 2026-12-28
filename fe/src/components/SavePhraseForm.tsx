@@ -5,9 +5,7 @@ import { Bookmark } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Section } from '@/components/ui/section'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { api, type SavedPhrase } from '@/lib/api'
-import { SECTION_LABEL } from '@/components/ui/section-label'
 
 interface Props {
   sentenceId: number
@@ -39,10 +37,7 @@ export default function SavePhraseForm({ sentenceId }: Props) {
   }
 
   return (
-    <Section className="space-y-3">
-      <div className={SECTION_LABEL}>
-        Save a phrase
-      </div>
+    <Section title="Save a phrase from this sentence" className="space-y-3">
       <form
         className="space-y-2"
         onSubmit={e => {
@@ -50,19 +45,25 @@ export default function SavePhraseForm({ sentenceId }: Props) {
           save()
         }}
       >
-        <Label htmlFor="save-phrase">Phrase</Label>
-        <Input
-          id="save-phrase"
-          value={phrase}
-          onChange={e => setPhrase(e.target.value)}
-          placeholder="e.g. to a minimum"
-          maxLength={MAX_PHRASE_LENGTH}
-          disabled={saving}
-        />
+        <div className="flex gap-2">
+          <Input
+            aria-label="Phrase"
+            value={phrase}
+            onChange={e => setPhrase(e.target.value)}
+            placeholder="e.g. to a minimum"
+            maxLength={MAX_PHRASE_LENGTH}
+            disabled={saving}
+          />
+          <Button
+            type="submit"
+            variant="outline"
+            disabled={!trimmed || saving}
+            className="shrink-0"
+          >
+            {saving ? 'Saving… writing meaning' : 'Save phrase'}
+          </Button>
+        </div>
         {error && <p className="text-sm text-destructive">{error}</p>}
-        <Button type="submit" variant="outline" size="sm" disabled={!trimmed || saving}>
-          {saving ? 'Saving… writing meaning' : 'Save Phrase'}
-        </Button>
       </form>
 
       {saved.length > 0 && (

@@ -20,7 +20,6 @@ function renderCard(overrides = {}) {
     sentence,
     correctCount: 5,
     incorrectCount: 2,
-    levelSummary: 'All',
     isSpeaking: false,
     onSpeak: vi.fn(),
     ...overrides,
@@ -42,13 +41,13 @@ describe('QuestionCard', () => {
 
   it('shows the counters as their own exact strings', () => {
     renderCard()
-    expect(screen.getByText(/^Correct: 5$/)).toBeInTheDocument()
-    expect(screen.getByText(/^Incorrect: 2$/)).toBeInTheDocument()
+    expect(screen.getByText(/^Correct 5$/)).toBeInTheDocument()
+    expect(screen.getByText(/^Incorrect 2$/)).toBeInTheDocument()
   })
 
-  it('shows the active level summary', () => {
-    renderCard({ levelSummary: '1, 3' })
-    expect(screen.getByText('Level: 1, 3')).toBeInTheDocument()
+  it("names the task and the sentence's own level above the sentence", () => {
+    renderCard()
+    expect(screen.getByText('Translate into English · Level 2')).toBeInTheDocument()
   })
 
   it('speaks when the listen button is clicked', () => {
