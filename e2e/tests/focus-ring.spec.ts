@@ -205,6 +205,23 @@ test.describe('every focus ring shows all four edges', () => {
 
       expect((await missingSides(page, field)).missing).toEqual([])
     })
+
+    test('a control focused while partly above the top of the page shows its whole ring', async ({ page }) => {
+      await signInAndGetSentence(page)
+      await page.getByLabel('Your English translation').fill('This is definitely the wrong answer')
+      await page.getByRole('button', { name: 'Check translation' }).click()
+      const explain = page.getByRole('button', { name: 'Explain' })
+      await explain.evaluate(node => {
+        const main = node.closest('main')
+        if (!main) throw new Error('button is not inside main')
+        const spacer = document.createElement('div')
+        spacer.style.height = '1200px'
+        main.firstElementChild?.append(spacer)
+        main.scrollTop += node.getBoundingClientRect().top + 10 - main.getBoundingClientRect().top
+      })
+
+      expect((await missingSides(page, explain)).missing).toEqual([])
+    })
   })
 
   test('account menu', async ({ page }) => {

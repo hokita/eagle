@@ -155,7 +155,7 @@ export default function AppShell({ user, current, onOpenSettings, children }: Ap
 
       <main
         onFocus={keepFocusedFieldClearOfActionBar}
-        className="col-span-2 row-start-2 min-h-0 overflow-y-auto scroll-pb-20 md:col-span-1 md:col-start-2 md:row-span-3 md:row-start-1">
+        className="col-span-2 row-start-2 min-h-0 overflow-y-auto scroll-pt-2 scroll-pb-20 md:col-span-1 md:col-start-2 md:row-span-3 md:row-start-1">
         {children}
       </main>
     </div>
