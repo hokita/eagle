@@ -5,7 +5,7 @@ import type { User } from 'firebase/auth'
 import { ChevronDown, ChevronRight, MessagesSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Section } from '@/components/ui/section'
-import { LoadingSection } from '@/components/ui/loading-section'
+import { LoadingRows } from '@/components/ui/loading-rows'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Row, RowList } from '@/components/ui/row-list'
 import AppShell from './AppShell'
@@ -92,7 +92,7 @@ export default function SessionHistory({ user }: Props) {
             </Button>
           </Section>
         ) : sessions === null ? (
-          <LoadingSection label="Loading your discussion history…" />
+          <LoadingRows label="Loading your discussion history…" columns={1} />
         ) : sessions.length === 0 ? (
           <EmptyState
             icon={MessagesSquare}

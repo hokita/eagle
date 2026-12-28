@@ -32,4 +32,11 @@ describe('LoginScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: /sign in with google/i }))
     expect(await screen.findByText(/sign-in failed/i)).toBeInTheDocument()
   })
+
+  it('announces a failed sign-in', async () => {
+    mockSignInWithPopup.mockRejectedValue(new Error('auth/popup-blocked'))
+    render(<LoginScreen />)
+    fireEvent.click(screen.getByRole('button', { name: /sign in with google/i }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Sign-in failed. Please try again.')
+  })
 })

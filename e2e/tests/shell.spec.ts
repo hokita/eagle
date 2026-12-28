@@ -33,6 +33,21 @@ test.describe('desktop', () => {
   })
 })
 
+test.describe('desktop settings', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  test('settings open as a dialog in the middle of the screen, not docked to its bottom edge', async ({ page }) => {
+    await signInAndGetSentence(page)
+    await page.getByRole('button', { name: 'Settings' }).click()
+
+    const dialog = await boxOf(page.getByRole('dialog', { name: 'Settings' }))
+    const spaceAbove = dialog.y
+    const spaceBelow = 800 - (dialog.y + dialog.height)
+    expect(spaceBelow).toBeGreaterThan(16)
+    expect(Math.abs(spaceAbove - spaceBelow)).toBeLessThanOrEqual(2)
+  })
+})
+
 test.describe('tablet', () => {
   test.use({ viewport: { width: 820, height: 1000 } })
 

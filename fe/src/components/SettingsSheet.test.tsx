@@ -17,6 +17,12 @@ function renderSheet(overrides = {}) {
 }
 
 describe('SettingsSheet', () => {
+  it('groups the settings into titled sections', () => {
+    renderSheet()
+    expect(screen.getByRole('region', { name: 'Sentence levels' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'AI language' })).toBeInTheDocument()
+  })
+
   it('renders a checkbox per level, reflecting the current selection', () => {
     renderSheet({ levels: [1, 3] })
 

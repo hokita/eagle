@@ -55,6 +55,14 @@ describe('Mistakes', () => {
     expect(container.querySelector('.animate-spin')).toBeNull()
   })
 
+  it('shapes the loading placeholder like the table, three columns per row', () => {
+    mockApi.listMistakes.mockReturnValue(new Promise(() => {}))
+    render(<Mistakes user={fakeUser} />)
+    const rows = screen.getByRole('status').querySelectorAll('li')
+    expect(rows).toHaveLength(3)
+    expect(rows[0].children).toHaveLength(3)
+  })
+
   it('shows a loading state before the list resolves', () => {
     mockApi.listMistakes.mockReturnValue(new Promise(() => {}))
     render(<Mistakes user={fakeUser} />)
