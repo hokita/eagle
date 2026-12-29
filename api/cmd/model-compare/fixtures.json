@@ -1,0 +1,1170 @@
+{
+  "explain": [
+    {
+      "id": "explain-01",
+      "japanese": "昨日、駅で古い友達に偶然会った。",
+      "correct_answer": "I ran into an old friend at the station yesterday.",
+      "user_answer": "I met an old friend by accident at station yesterday.",
+      "language": "en"
+    },
+    {
+      "id": "explain-02",
+      "japanese": "この本を読み終えたら貸してあげるよ。",
+      "correct_answer": "I'll lend you this book when I finish reading it.",
+      "user_answer": "I'll borrow you this book after I will finish it.",
+      "language": "ja"
+    },
+    {
+      "id": "explain-03",
+      "japanese": "雨が降りそうだから傘を持って行きなさい。",
+      "correct_answer": "Take an umbrella because it looks like rain.",
+      "user_answer": "Bring umbrella because rain seems to fall.",
+      "language": "en"
+    },
+    {
+      "id": "explain-04",
+      "japanese": "彼女は三年前からピアノを習っている。",
+      "correct_answer": "She has been learning the piano for three years.",
+      "user_answer": "She is learning piano since three years ago.",
+      "language": "ja"
+    },
+    {
+      "id": "explain-05",
+      "japanese": "会議は来週の火曜日に延期された。",
+      "correct_answer": "The meeting was postponed until next Tuesday.",
+      "user_answer": "The meeting was delayed to next Tuesday.",
+      "language": "en"
+    },
+    {
+      "id": "explain-06",
+      "japanese": "もっと早く起きていれば、電車に間に合ったのに。",
+      "correct_answer": "If I had got up earlier, I would have caught the train.",
+      "user_answer": "If I woke up earlier, I could catch the train.",
+      "language": "ja"
+    },
+    {
+      "id": "explain-07",
+      "japanese": "この辺りに郵便局はありますか。",
+      "correct_answer": "Is there a post office around here?",
+      "user_answer": "Is post office near here?",
+      "language": "en"
+    },
+    {
+      "id": "explain-08",
+      "japanese": "彼は疲れていたので、すぐに寝てしまった。",
+      "correct_answer": "He was so tired that he fell asleep right away.",
+      "user_answer": "Because he was tired, he slept soon.",
+      "language": "en"
+    },
+    {
+      "id": "explain-09",
+      "japanese": "週末は家でゆっくり過ごすつもりです。",
+      "correct_answer": "I'm planning to take it easy at home this weekend.",
+      "user_answer": "I will spend slowly at home on weekend.",
+      "language": "ja"
+    },
+    {
+      "id": "explain-10",
+      "japanese": "その映画は思っていたほど面白くなかった。",
+      "correct_answer": "The movie wasn't as interesting as I had expected.",
+      "user_answer": "The movie was not interesting than I thought.",
+      "language": "en"
+    }
+  ],
+  "follow_up": [
+    {
+      "id": "follow-up-01",
+      "japanese": "昨日、駅で古い友達に偶然会った。",
+      "correct_answer": "I ran into an old friend at the station yesterday.",
+      "user_answer": "I met an old friend by accident at station yesterday.",
+      "language": "en",
+      "explanation": "Your answer keeps the meaning, but some words and grammar differ from natural English. Compare it with the model answer.",
+      "history": [],
+      "question": "Why is 'ran into' better than 'met by accident'?"
+    },
+    {
+      "id": "follow-up-02",
+      "japanese": "この本を読み終えたら貸してあげるよ。",
+      "correct_answer": "I'll lend you this book when I finish reading it.",
+      "user_answer": "I'll borrow you this book after I will finish it.",
+      "language": "ja",
+      "explanation": "Your answer keeps the meaning, but some words and grammar differ from natural English. Compare it with the model answer.",
+      "history": [
+        {
+          "question": "What is the difference between lend and borrow?",
+          "answer": "Lend means you give something for a while; borrow means you receive it."
+        }
+      ],
+      "question": "Can I say 'lend' and 'borrow' in the same sentence?"
+    },
+    {
+      "id": "follow-up-03",
+      "japanese": "雨が降りそうだから傘を持って行きなさい。",
+      "correct_answer": "Take an umbrella because it looks like rain.",
+      "user_answer": "Bring umbrella because rain seems to fall.",
+      "language": "en",
+      "explanation": "Your answer keeps the meaning, but some words and grammar differ from natural English. Compare it with the model answer.",
+      "history": [],
+      "question": "Is 'bring' always wrong here?"
+    },
+    {
+      "id": "follow-up-04",
+      "japanese": "彼女は三年前からピアノを習っている。",
+      "correct_answer": "She has been learning the piano for three years.",
+      "user_answer": "She is learning piano since three years ago.",
+      "language": "ja",
+      "explanation": "Your answer keeps the meaning, but some words and grammar differ from natural English. Compare it with the model answer.",
+      "history": [],
+      "question": "When do I use 'has been learning' instead of 'has learned'?"
+    },
+    {
+      "id": "follow-up-05",
+      "japanese": "会議は来週の火曜日に延期された。",
+      "correct_answer": "The meeting was postponed until next Tuesday.",
+      "user_answer": "The meeting was delayed to next Tuesday.",
+      "language": "en",
+      "explanation": "Your answer keeps the meaning, but some words and grammar differ from natural English. Compare it with the model answer.",
+      "history": [],
+      "question": "Is 'delayed' wrong, or just less natural?"
+    },
+    {
+      "id": "follow-up-06",
+      "japanese": "もっと早く起きていれば、電車に間に合ったのに。",
+      "correct_answer": "If I had got up earlier, I would have caught the train.",
+      "user_answer": "If I woke up earlier, I could catch the train.",
+      "language": "ja",
+      "explanation": "Your answer keeps the meaning, but some words and grammar differ from natural English. Compare it with the model answer.",
+      "history": [
+        {
+          "question": "Is this the third conditional?",
+          "answer": "Yes: it talks about an unreal past situation."
+        }
+      ],
+      "question": "Why do I need 'had got' and not 'got'?"
+    },
+    {
+      "id": "follow-up-07",
+      "japanese": "この辺りに郵便局はありますか。",
+      "correct_answer": "Is there a post office around here?",
+      "user_answer": "Is post office near here?",
+      "language": "en",
+      "explanation": "Your answer keeps the meaning, but some words and grammar differ from natural English. Compare it with the model answer.",
+      "history": [],
+      "question": "Do I always need 'a' before 'post office'?"
+    },
+    {
+      "id": "follow-up-08",
+      "japanese": "彼は疲れていたので、すぐに寝てしまった。",
+      "correct_answer": "He was so tired that he fell asleep right away.",
+      "user_answer": "Because he was tired, he slept soon.",
+      "language": "en",
+      "explanation": "Your answer keeps the meaning, but some words and grammar differ from natural English. Compare it with the model answer.",
+      "history": [],
+      "question": "Can I say 'he fell asleep soon'?"
+    },
+    {
+      "id": "follow-up-09",
+      "japanese": "週末は家でゆっくり過ごすつもりです。",
+      "correct_answer": "I'm planning to take it easy at home this weekend.",
+      "user_answer": "I will spend slowly at home on weekend.",
+      "language": "ja",
+      "explanation": "Your answer keeps the meaning, but some words and grammar differ from natural English. Compare it with the model answer.",
+      "history": [],
+      "question": "What does 'take it easy' mean exactly?"
+    },
+    {
+      "id": "follow-up-10",
+      "japanese": "その映画は思っていたほど面白くなかった。",
+      "correct_answer": "The movie wasn't as interesting as I had expected.",
+      "user_answer": "The movie was not interesting than I thought.",
+      "language": "en",
+      "explanation": "Your answer keeps the meaning, but some words and grammar differ from natural English. Compare it with the model answer.",
+      "history": [],
+      "question": "Why 'as interesting as' and not 'interesting than'?"
+    }
+  ],
+  "weakness": [
+    {
+      "id": "weakness-01",
+      "language": "en",
+      "mistakes": [
+        {
+          "sentence_id": 100,
+          "japanese": "昨日、駅で古い友達に偶然会った。",
+          "correct_answer": "I ran into an old friend at the station yesterday.",
+          "wrong_answers": [
+            {
+              "id": 1000,
+              "incorrect_answer": "I met an old friend by accident at station yesterday.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 101,
+          "japanese": "この本を読み終えたら貸してあげるよ。",
+          "correct_answer": "I'll lend you this book when I finish reading it.",
+          "wrong_answers": [
+            {
+              "id": 1001,
+              "incorrect_answer": "I'll borrow you this book after I will finish it.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 102,
+          "japanese": "雨が降りそうだから傘を持って行きなさい。",
+          "correct_answer": "Take an umbrella because it looks like rain.",
+          "wrong_answers": [
+            {
+              "id": 1002,
+              "incorrect_answer": "Bring umbrella because rain seems to fall.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weakness-02",
+      "language": "ja",
+      "mistakes": [
+        {
+          "sentence_id": 103,
+          "japanese": "この本を読み終えたら貸してあげるよ。",
+          "correct_answer": "I'll lend you this book when I finish reading it.",
+          "wrong_answers": [
+            {
+              "id": 1010,
+              "incorrect_answer": "I'll borrow you this book after I will finish it.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 104,
+          "japanese": "雨が降りそうだから傘を持って行きなさい。",
+          "correct_answer": "Take an umbrella because it looks like rain.",
+          "wrong_answers": [
+            {
+              "id": 1011,
+              "incorrect_answer": "Bring umbrella because rain seems to fall.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 105,
+          "japanese": "彼女は三年前からピアノを習っている。",
+          "correct_answer": "She has been learning the piano for three years.",
+          "wrong_answers": [
+            {
+              "id": 1012,
+              "incorrect_answer": "She is learning piano since three years ago.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weakness-03",
+      "language": "en",
+      "mistakes": [
+        {
+          "sentence_id": 106,
+          "japanese": "雨が降りそうだから傘を持って行きなさい。",
+          "correct_answer": "Take an umbrella because it looks like rain.",
+          "wrong_answers": [
+            {
+              "id": 1020,
+              "incorrect_answer": "Bring umbrella because rain seems to fall.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 107,
+          "japanese": "彼女は三年前からピアノを習っている。",
+          "correct_answer": "She has been learning the piano for three years.",
+          "wrong_answers": [
+            {
+              "id": 1021,
+              "incorrect_answer": "She is learning piano since three years ago.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 108,
+          "japanese": "会議は来週の火曜日に延期された。",
+          "correct_answer": "The meeting was postponed until next Tuesday.",
+          "wrong_answers": [
+            {
+              "id": 1022,
+              "incorrect_answer": "The meeting was delayed to next Tuesday.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weakness-04",
+      "language": "ja",
+      "mistakes": [
+        {
+          "sentence_id": 109,
+          "japanese": "彼女は三年前からピアノを習っている。",
+          "correct_answer": "She has been learning the piano for three years.",
+          "wrong_answers": [
+            {
+              "id": 1030,
+              "incorrect_answer": "She is learning piano since three years ago.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 110,
+          "japanese": "会議は来週の火曜日に延期された。",
+          "correct_answer": "The meeting was postponed until next Tuesday.",
+          "wrong_answers": [
+            {
+              "id": 1031,
+              "incorrect_answer": "The meeting was delayed to next Tuesday.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 111,
+          "japanese": "もっと早く起きていれば、電車に間に合ったのに。",
+          "correct_answer": "If I had got up earlier, I would have caught the train.",
+          "wrong_answers": [
+            {
+              "id": 1032,
+              "incorrect_answer": "If I woke up earlier, I could catch the train.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weakness-05",
+      "language": "en",
+      "mistakes": [
+        {
+          "sentence_id": 112,
+          "japanese": "会議は来週の火曜日に延期された。",
+          "correct_answer": "The meeting was postponed until next Tuesday.",
+          "wrong_answers": [
+            {
+              "id": 1040,
+              "incorrect_answer": "The meeting was delayed to next Tuesday.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 113,
+          "japanese": "もっと早く起きていれば、電車に間に合ったのに。",
+          "correct_answer": "If I had got up earlier, I would have caught the train.",
+          "wrong_answers": [
+            {
+              "id": 1041,
+              "incorrect_answer": "If I woke up earlier, I could catch the train.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 114,
+          "japanese": "この辺りに郵便局はありますか。",
+          "correct_answer": "Is there a post office around here?",
+          "wrong_answers": [
+            {
+              "id": 1042,
+              "incorrect_answer": "Is post office near here?",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weakness-06",
+      "language": "ja",
+      "mistakes": [
+        {
+          "sentence_id": 115,
+          "japanese": "もっと早く起きていれば、電車に間に合ったのに。",
+          "correct_answer": "If I had got up earlier, I would have caught the train.",
+          "wrong_answers": [
+            {
+              "id": 1050,
+              "incorrect_answer": "If I woke up earlier, I could catch the train.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 116,
+          "japanese": "この辺りに郵便局はありますか。",
+          "correct_answer": "Is there a post office around here?",
+          "wrong_answers": [
+            {
+              "id": 1051,
+              "incorrect_answer": "Is post office near here?",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 117,
+          "japanese": "彼は疲れていたので、すぐに寝てしまった。",
+          "correct_answer": "He was so tired that he fell asleep right away.",
+          "wrong_answers": [
+            {
+              "id": 1052,
+              "incorrect_answer": "Because he was tired, he slept soon.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weakness-07",
+      "language": "en",
+      "mistakes": [
+        {
+          "sentence_id": 118,
+          "japanese": "この辺りに郵便局はありますか。",
+          "correct_answer": "Is there a post office around here?",
+          "wrong_answers": [
+            {
+              "id": 1060,
+              "incorrect_answer": "Is post office near here?",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 119,
+          "japanese": "彼は疲れていたので、すぐに寝てしまった。",
+          "correct_answer": "He was so tired that he fell asleep right away.",
+          "wrong_answers": [
+            {
+              "id": 1061,
+              "incorrect_answer": "Because he was tired, he slept soon.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 120,
+          "japanese": "週末は家でゆっくり過ごすつもりです。",
+          "correct_answer": "I'm planning to take it easy at home this weekend.",
+          "wrong_answers": [
+            {
+              "id": 1062,
+              "incorrect_answer": "I will spend slowly at home on weekend.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weakness-08",
+      "language": "ja",
+      "mistakes": [
+        {
+          "sentence_id": 121,
+          "japanese": "彼は疲れていたので、すぐに寝てしまった。",
+          "correct_answer": "He was so tired that he fell asleep right away.",
+          "wrong_answers": [
+            {
+              "id": 1070,
+              "incorrect_answer": "Because he was tired, he slept soon.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 122,
+          "japanese": "週末は家でゆっくり過ごすつもりです。",
+          "correct_answer": "I'm planning to take it easy at home this weekend.",
+          "wrong_answers": [
+            {
+              "id": 1071,
+              "incorrect_answer": "I will spend slowly at home on weekend.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 123,
+          "japanese": "その映画は思っていたほど面白くなかった。",
+          "correct_answer": "The movie wasn't as interesting as I had expected.",
+          "wrong_answers": [
+            {
+              "id": 1072,
+              "incorrect_answer": "The movie was not interesting than I thought.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weakness-09",
+      "language": "en",
+      "mistakes": [
+        {
+          "sentence_id": 124,
+          "japanese": "週末は家でゆっくり過ごすつもりです。",
+          "correct_answer": "I'm planning to take it easy at home this weekend.",
+          "wrong_answers": [
+            {
+              "id": 1080,
+              "incorrect_answer": "I will spend slowly at home on weekend.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 125,
+          "japanese": "その映画は思っていたほど面白くなかった。",
+          "correct_answer": "The movie wasn't as interesting as I had expected.",
+          "wrong_answers": [
+            {
+              "id": 1081,
+              "incorrect_answer": "The movie was not interesting than I thought.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 126,
+          "japanese": "昨日、駅で古い友達に偶然会った。",
+          "correct_answer": "I ran into an old friend at the station yesterday.",
+          "wrong_answers": [
+            {
+              "id": 1082,
+              "incorrect_answer": "I met an old friend by accident at station yesterday.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weakness-10",
+      "language": "ja",
+      "mistakes": [
+        {
+          "sentence_id": 127,
+          "japanese": "その映画は思っていたほど面白くなかった。",
+          "correct_answer": "The movie wasn't as interesting as I had expected.",
+          "wrong_answers": [
+            {
+              "id": 1090,
+              "incorrect_answer": "The movie was not interesting than I thought.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 128,
+          "japanese": "昨日、駅で古い友達に偶然会った。",
+          "correct_answer": "I ran into an old friend at the station yesterday.",
+          "wrong_answers": [
+            {
+              "id": 1091,
+              "incorrect_answer": "I met an old friend by accident at station yesterday.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "sentence_id": 129,
+          "japanese": "この本を読み終えたら貸してあげるよ。",
+          "correct_answer": "I'll lend you this book when I finish reading it.",
+          "wrong_answers": [
+            {
+              "id": 1092,
+              "incorrect_answer": "I'll borrow you this book after I will finish it.",
+              "created_at": "2026-12-01T09:00:00Z"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "coach_reply": [
+    {
+      "id": "coach-reply-01",
+      "question": {
+        "id": 1,
+        "question_en": "Should children have smartphones before they turn twelve?",
+        "topic": "technology",
+        "level": 2,
+        "target_skills": [
+          "giving opinions",
+          "reasons"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "I think no, because children can be addicted to games easily."
+        }
+      ]
+    },
+    {
+      "id": "coach-reply-02",
+      "question": {
+        "id": 2,
+        "question_en": "Is it better to live in a big city or in the countryside?",
+        "topic": "lifestyle",
+        "level": 1,
+        "target_skills": [
+          "comparing"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "I prefer countryside because it is quiet and air is clean."
+        },
+        {
+          "role": "ai",
+          "text": "Quiet and clean air sound nice. What would you miss about the city?"
+        },
+        {
+          "role": "user",
+          "text": "I would miss convenience, like shops opened until late night."
+        }
+      ]
+    },
+    {
+      "id": "coach-reply-03",
+      "question": {
+        "id": 3,
+        "question_en": "Should companies allow employees to work from home permanently?",
+        "topic": "work",
+        "level": 3,
+        "target_skills": [
+          "arguing",
+          "examples"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "Yes, because we don't need to spend time for commuting."
+        }
+      ]
+    },
+    {
+      "id": "coach-reply-04",
+      "question": {
+        "id": 4,
+        "question_en": "What makes a good holiday?",
+        "topic": "travel",
+        "level": 1,
+        "target_skills": [
+          "describing"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "For me, a good holiday is when I can forget about my work."
+        },
+        {
+          "role": "ai",
+          "text": "How do you usually make sure you forget about work?"
+        },
+        {
+          "role": "user",
+          "text": "I don't check my email and I go to somewhere without internet."
+        }
+      ]
+    },
+    {
+      "id": "coach-reply-05",
+      "question": {
+        "id": 5,
+        "question_en": "Should public transport be free?",
+        "topic": "society",
+        "level": 3,
+        "target_skills": [
+          "cause and effect"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "I think it should be free for students and old people."
+        }
+      ]
+    },
+    {
+      "id": "coach-reply-06",
+      "question": {
+        "id": 6,
+        "question_en": "Is learning a musical instrument worth the time?",
+        "topic": "hobbies",
+        "level": 2,
+        "target_skills": [
+          "giving opinions"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "Yes, it is good for brain and also for relax."
+        },
+        {
+          "role": "ai",
+          "text": "Did you learn an instrument yourself?"
+        },
+        {
+          "role": "user",
+          "text": "I learned piano when I was child, but I quit after three years."
+        }
+      ]
+    },
+    {
+      "id": "coach-reply-07",
+      "question": {
+        "id": 7,
+        "question_en": "Should schools stop giving homework?",
+        "topic": "education",
+        "level": 2,
+        "target_skills": [
+          "agreeing and disagreeing"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "I disagree, homework is needed to remember what we learned."
+        }
+      ]
+    },
+    {
+      "id": "coach-reply-08",
+      "question": {
+        "id": 8,
+        "question_en": "Will robots take most jobs in the future?",
+        "topic": "technology",
+        "level": 4,
+        "target_skills": [
+          "speculating"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "I don't think so, but some jobs will be disappeared."
+        },
+        {
+          "role": "ai",
+          "text": "Which jobs do you think are most at risk?"
+        },
+        {
+          "role": "user",
+          "text": "Jobs like cashier or driver, because machines can do them cheaper."
+        }
+      ]
+    },
+    {
+      "id": "coach-reply-09",
+      "question": {
+        "id": 9,
+        "question_en": "Is it important to eat breakfast every day?",
+        "topic": "health",
+        "level": 1,
+        "target_skills": [
+          "habits"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "I think yes, because without breakfast I can't concentrate at morning."
+        }
+      ]
+    },
+    {
+      "id": "coach-reply-10",
+      "question": {
+        "id": 10,
+        "question_en": "Should tourists pay an extra tax in popular cities?",
+        "topic": "travel",
+        "level": 4,
+        "target_skills": [
+          "arguing",
+          "conceding"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "It is fair, because too many tourists make problems for residents."
+        },
+        {
+          "role": "ai",
+          "text": "What kind of problems do you mean?"
+        },
+        {
+          "role": "user",
+          "text": "For example, buses are crowded and residents cannot get on them."
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "id": "summary-01",
+      "question": {
+        "id": 1,
+        "question_en": "Should children have smartphones before they turn twelve?",
+        "topic": "technology",
+        "level": 2,
+        "target_skills": [
+          "giving opinions",
+          "reasons"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "I think no, because children can be addicted to games easily."
+        },
+        {
+          "role": "ai",
+          "text": "That's a common worry. What age would you choose instead, and why?"
+        },
+        {
+          "role": "user",
+          "text": "Maybe fifteen. At that age they can control themselves more."
+        }
+      ],
+      "reflection_ja": "理由をもっと具体的に言いたかった。"
+    },
+    {
+      "id": "summary-02",
+      "question": {
+        "id": 2,
+        "question_en": "Is it better to live in a big city or in the countryside?",
+        "topic": "lifestyle",
+        "level": 1,
+        "target_skills": [
+          "comparing"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "I prefer countryside because it is quiet and air is clean."
+        },
+        {
+          "role": "ai",
+          "text": "Quiet and clean air sound nice. What would you miss about the city?"
+        },
+        {
+          "role": "user",
+          "text": "I would miss convenience, like shops opened until late night."
+        }
+      ],
+      "reflection_ja": "比較の表現がうまく使えなかった。"
+    },
+    {
+      "id": "summary-03",
+      "question": {
+        "id": 3,
+        "question_en": "Should companies allow employees to work from home permanently?",
+        "topic": "work",
+        "level": 3,
+        "target_skills": [
+          "arguing",
+          "examples"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "Yes, because we don't need to spend time for commuting."
+        },
+        {
+          "role": "ai",
+          "text": "Commuting time is a big point. Are there any downsides for teams?"
+        },
+        {
+          "role": "user",
+          "text": "Communication can be difficult, but online tools are helping it."
+        }
+      ],
+      "reflection_ja": "例を出すのに時間がかかった。"
+    },
+    {
+      "id": "summary-04",
+      "question": {
+        "id": 4,
+        "question_en": "What makes a good holiday?",
+        "topic": "travel",
+        "level": 1,
+        "target_skills": [
+          "describing"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "For me, a good holiday is when I can forget about my work."
+        },
+        {
+          "role": "ai",
+          "text": "How do you usually make sure you forget about work?"
+        },
+        {
+          "role": "user",
+          "text": "I don't check my email and I go to somewhere without internet."
+        }
+      ],
+      "reflection_ja": "休暇の説明が単調になった。"
+    },
+    {
+      "id": "summary-05",
+      "question": {
+        "id": 5,
+        "question_en": "Should public transport be free?",
+        "topic": "society",
+        "level": 3,
+        "target_skills": [
+          "cause and effect"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "I think it should be free for students and old people."
+        },
+        {
+          "role": "ai",
+          "text": "Why those two groups in particular?"
+        },
+        {
+          "role": "user",
+          "text": "Because they don't have much money and they need to move for school or hospital."
+        }
+      ],
+      "reflection_ja": "対象を絞った理由をうまく説明できた気がする。"
+    },
+    {
+      "id": "summary-06",
+      "question": {
+        "id": 6,
+        "question_en": "Is learning a musical instrument worth the time?",
+        "topic": "hobbies",
+        "level": 2,
+        "target_skills": [
+          "giving opinions"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "Yes, it is good for brain and also for relax."
+        },
+        {
+          "role": "ai",
+          "text": "Did you learn an instrument yourself?"
+        },
+        {
+          "role": "user",
+          "text": "I learned piano when I was child, but I quit after three years."
+        }
+      ],
+      "reflection_ja": "過去の経験を話すときに時制を迷った。"
+    },
+    {
+      "id": "summary-07",
+      "question": {
+        "id": 7,
+        "question_en": "Should schools stop giving homework?",
+        "topic": "education",
+        "level": 2,
+        "target_skills": [
+          "agreeing and disagreeing"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "I disagree, homework is needed to remember what we learned."
+        },
+        {
+          "role": "ai",
+          "text": "Is there a kind of homework you think is useless?"
+        },
+        {
+          "role": "user",
+          "text": "Copying the textbook many times is useless, I think."
+        }
+      ],
+      "reflection_ja": "反対意見をやわらかく言えなかった。"
+    },
+    {
+      "id": "summary-08",
+      "question": {
+        "id": 8,
+        "question_en": "Will robots take most jobs in the future?",
+        "topic": "technology",
+        "level": 4,
+        "target_skills": [
+          "speculating"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "I don't think so, but some jobs will be disappeared."
+        },
+        {
+          "role": "ai",
+          "text": "Which jobs do you think are most at risk?"
+        },
+        {
+          "role": "user",
+          "text": "Jobs like cashier or driver, because machines can do them cheaper."
+        }
+      ],
+      "reflection_ja": "受動態の使い方に自信がない。"
+    },
+    {
+      "id": "summary-09",
+      "question": {
+        "id": 9,
+        "question_en": "Is it important to eat breakfast every day?",
+        "topic": "health",
+        "level": 1,
+        "target_skills": [
+          "habits"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "I think yes, because without breakfast I can't concentrate at morning."
+        },
+        {
+          "role": "ai",
+          "text": "What do you usually eat?"
+        },
+        {
+          "role": "user",
+          "text": "Usually rice and miso soup, and sometimes bread with eggs."
+        }
+      ],
+      "reflection_ja": "習慣を表す表現をもっと知りたい。"
+    },
+    {
+      "id": "summary-10",
+      "question": {
+        "id": 10,
+        "question_en": "Should tourists pay an extra tax in popular cities?",
+        "topic": "travel",
+        "level": 4,
+        "target_skills": [
+          "arguing",
+          "conceding"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "It is fair, because too many tourists make problems for residents."
+        },
+        {
+          "role": "ai",
+          "text": "What kind of problems do you mean?"
+        },
+        {
+          "role": "user",
+          "text": "For example, buses are crowded and residents cannot get on them."
+        }
+      ],
+      "reflection_ja": "譲歩の言い方がわからなかった。"
+    }
+  ],
+  "phrase": [
+    {
+      "id": "phrase-01",
+      "phrase": "run into",
+      "japanese": "昨日、駅で古い友達に偶然会った。",
+      "english": "I ran into an old friend at the station yesterday."
+    },
+    {
+      "id": "phrase-02",
+      "phrase": "lend",
+      "japanese": "この本を読み終えたら貸してあげるよ。",
+      "english": "I'll lend you this book when I finish reading it."
+    },
+    {
+      "id": "phrase-03",
+      "phrase": "looks like rain",
+      "japanese": "雨が降りそうだから傘を持って行きなさい。",
+      "english": "Take an umbrella because it looks like rain."
+    },
+    {
+      "id": "phrase-04",
+      "phrase": "have been learning",
+      "japanese": "彼女は三年前からピアノを習っている。",
+      "english": "She has been learning the piano for three years."
+    },
+    {
+      "id": "phrase-05",
+      "phrase": "postpone",
+      "japanese": "会議は来週の火曜日に延期された。",
+      "english": "The meeting was postponed until next Tuesday."
+    },
+    {
+      "id": "phrase-06",
+      "phrase": "would have caught",
+      "japanese": "もっと早く起きていれば、電車に間に合ったのに。",
+      "english": "If I had got up earlier, I would have caught the train."
+    },
+    {
+      "id": "phrase-07",
+      "phrase": "around here",
+      "japanese": "この辺りに郵便局はありますか。",
+      "english": "Is there a post office around here?"
+    },
+    {
+      "id": "phrase-08",
+      "phrase": "fall asleep",
+      "japanese": "彼は疲れていたので、すぐに寝てしまった。",
+      "english": "He was so tired that he fell asleep right away."
+    },
+    {
+      "id": "phrase-09",
+      "phrase": "take it easy",
+      "japanese": "週末は家でゆっくり過ごすつもりです。",
+      "english": "I'm planning to take it easy at home this weekend."
+    },
+    {
+      "id": "phrase-10",
+      "phrase": "not as ... as",
+      "japanese": "その映画は思っていたほど面白くなかった。",
+      "english": "The movie wasn't as interesting as I had expected."
+    }
+  ]
+}
