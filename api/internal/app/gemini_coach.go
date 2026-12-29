@@ -95,10 +95,11 @@ func (g *GeminiCoach) generate(ctx context.Context, timeout time.Duration, promp
 
 func (g *GeminiCoach) Reply(ctx context.Context, q *DiscussionQuestion, transcript []DiscussionMessage) (*CoachReply, error) {
 	text, err := g.generate(ctx, discussionTimeout, buildDiscussionReplyPrompt(q, transcript), &genai.GenerateContentConfig{
-		MaxOutputTokens:  maxCoachReplyOutputTokens,
-		ResponseMIMEType: "application/json",
-		ResponseSchema:   coachReplySchema,
-		ThinkingConfig:   lowThinking(),
+		MaxOutputTokens:       maxCoachReplyOutputTokens,
+		ResponseMIMEType:      "application/json",
+		ResponseSchema:        coachReplySchema,
+		ThinkingConfig:        lowThinking(),
+		AutomaticContinuation: singleRequest(),
 	})
 	if err != nil {
 		return nil, err
@@ -116,10 +117,11 @@ func (g *GeminiCoach) Reply(ctx context.Context, q *DiscussionQuestion, transcri
 func (g *GeminiCoach) Summarize(ctx context.Context, q *DiscussionQuestion, transcript []DiscussionMessage, reflectionJA string) (*Summary, error) {
 	budget := summaryOutputBudget(transcript)
 	text, err := g.generate(ctx, summaryTimeout(budget), buildSummaryPrompt(q, transcript, reflectionJA), &genai.GenerateContentConfig{
-		MaxOutputTokens:  budget,
-		ResponseMIMEType: "application/json",
-		ResponseSchema:   summarySchema,
-		ThinkingConfig:   lowThinking(),
+		MaxOutputTokens:       budget,
+		ResponseMIMEType:      "application/json",
+		ResponseSchema:        summarySchema,
+		ThinkingConfig:        lowThinking(),
+		AutomaticContinuation: singleRequest(),
 	})
 	if err != nil {
 		return nil, err

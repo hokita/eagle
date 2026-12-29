@@ -47,7 +47,7 @@ func (g *GeminiExplainer) generate(ctx context.Context, prompt string, maxOutput
 
 	contents := []*genai.Content{{Parts: []*genai.Part{{Text: prompt}}}}
 
-	config := &genai.GenerateContentConfig{MaxOutputTokens: maxOutputTokens, ThinkingConfig: lowThinking()}
+	config := &genai.GenerateContentConfig{MaxOutputTokens: maxOutputTokens, ThinkingConfig: lowThinking(), AutomaticContinuation: singleRequest()}
 	resp, err := g.models.GenerateContent(ctx, g.model, contents, config)
 	if err != nil {
 		return "", fmt.Errorf("gemini generate content: %w", err)
@@ -57,4 +57,8 @@ func (g *GeminiExplainer) generate(ctx context.Context, prompt string, maxOutput
 
 func lowThinking() *genai.ThinkingConfig {
 	return &genai.ThinkingConfig{ThinkingLevel: genai.ThinkingLevelLow}
+}
+
+func singleRequest() *bool {
+	return genai.Ptr(false)
 }
