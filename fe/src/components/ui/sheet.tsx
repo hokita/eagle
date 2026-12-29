@@ -3,6 +3,7 @@
 import * as React from 'react'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { FOCUS_RING } from '@/lib/focus-ring'
 
 interface SheetProps {
   open: boolean
@@ -94,7 +95,7 @@ export function Sheet({ open, onClose, title, children, className }: SheetProps)
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            className={`rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground ${FOCUS_RING}`}
           >
             <X className="h-4 w-4" />
           </button>

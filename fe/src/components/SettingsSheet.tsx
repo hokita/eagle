@@ -48,7 +48,7 @@ export default function SettingsSheet({
                 >
                   <input
                     type="checkbox"
-                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0 focus-visible:outline-none"
                     checked={checked}
                     aria-label={`Level ${n}`}
                     onChange={() => onLevelsChange(toggleLevel(levels, n))}

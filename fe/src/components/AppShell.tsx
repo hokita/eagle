@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import UserMenu, { type MenuUser } from './UserMenu'
+import { FOCUS_RING, FOCUS_RING_INSET } from '@/lib/focus-ring'
 
 export type ShellSection = 'translate' | 'discussion' | 'mistakes' | 'phrases' | 'history'
 
@@ -51,11 +52,6 @@ const NAV_GROUPS: NavGroup[] = [
 const SECTIONS_WITHOUT_A_TAB: ShellSection[] = ['history']
 
 const TAB_PARENT: Partial<Record<ShellSection, ShellSection>> = { history: 'discussion' }
-
-const FOCUS_RING =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
-
-const FOCUS_RING_INSIDE_SCREEN_EDGE = `${FOCUS_RING} focus-visible:ring-inset`
 
 const NAV_LINK = [
   'flex h-16 flex-col items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground',
@@ -129,7 +125,7 @@ export default function AppShell({ user, current, onOpenSettings, children }: Ap
       <div className="contents md:col-start-1 md:row-span-3 md:row-start-1 md:flex md:min-h-0 md:flex-col md:border-r md:border-border">
         <Link
           href="/"
-          className={`col-start-1 row-start-1 flex h-14 items-center border-b border-border px-4 md:h-auto md:border-b-0 md:px-6 md:pt-6 md:pb-2 ${FOCUS_RING_INSIDE_SCREEN_EDGE}`}
+          className={`col-start-1 row-start-1 flex h-14 items-center border-b border-border px-4 md:h-auto md:border-b-0 md:px-6 md:pt-6 md:pb-2 ${FOCUS_RING_INSET}`}
         >
           <h1 className="text-xl font-bold text-foreground">Eagle</h1>
         </Link>

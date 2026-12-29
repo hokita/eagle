@@ -5,6 +5,7 @@ import { Section } from '@/components/ui/section'
 import PhraseList from './PhraseList'
 import Transcript from './Transcript'
 import type { DiscussionMessage, Phrase } from '@/lib/api'
+import { FOCUS_RING } from '@/lib/focus-ring'
 
 interface Props {
   question: string
@@ -102,7 +103,7 @@ export default function SessionSummary({
 
           <Section>
             <details>
-              <summary className="cursor-pointer text-sm font-semibold text-muted-foreground hover:text-foreground">
+              <summary className={`cursor-pointer rounded-md text-sm font-semibold text-muted-foreground hover:text-foreground ${FOCUS_RING}`}>
                 Full conversation
               </summary>
               <div className="mt-3">
