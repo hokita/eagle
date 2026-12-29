@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import type { FocusEvent, ReactNode } from 'react'
+import { useEffect, useRef, type FocusEvent, type ReactNode } from 'react'
 import {
   Bookmark,
   CircleX,
@@ -108,8 +108,31 @@ function ShellNav({ current }: { current: ShellSection }) {
   )
 }
 
-function keepFocusedFieldClearOfActionBar(event: FocusEvent) {
-  if (event.target.matches(':focus-visible')) event.target.scrollIntoView({ block: 'nearest' })
+function useKeepFocusedFieldClearOfActionBar() {
+  const mouseButtonHeld = useRef(false)
+
+  useEffect(() => {
+    const press = (event: PointerEvent) => {
+      mouseButtonHeld.current = event.pointerType === 'mouse'
+    }
+    const release = () => {
+      mouseButtonHeld.current = false
+    }
+    window.addEventListener('pointerdown', press, true)
+    window.addEventListener('pointerup', release, true)
+    window.addEventListener('pointercancel', release, true)
+    return () => {
+      window.removeEventListener('pointerdown', press, true)
+      window.removeEventListener('pointerup', release, true)
+      window.removeEventListener('pointercancel', release, true)
+    }
+  }, [])
+
+  return (event: FocusEvent) => {
+    if (!mouseButtonHeld.current && event.target.matches(':focus-visible')) {
+      event.target.scrollIntoView({ block: 'nearest' })
+    }
+  }
 }
 
 interface AppShellProps {
@@ -120,6 +143,7 @@ interface AppShellProps {
 }
 
 export default function AppShell({ user, current, onOpenSettings, children }: AppShellProps) {
+  const keepFocusedFieldClearOfActionBar = useKeepFocusedFieldClearOfActionBar()
   return (
     <div className="grid h-dvh grid-cols-[1fr_auto] grid-rows-[auto_1fr_auto] md:grid-cols-[14rem_1fr]">
       <div className="contents md:col-start-1 md:row-span-3 md:row-start-1 md:flex md:min-h-0 md:flex-col md:border-r md:border-border">
