@@ -10,19 +10,12 @@ import (
 const maxInsightOutputTokens = 1024 + thinkingAllowanceTokens
 
 type GeminiWeaknessAnalyzer struct {
-	models contentGenerator
+	models ContentGenerator
 	model  string
 }
 
-func NewGeminiWeaknessAnalyzer(ctx context.Context, apiKey string) (*GeminiWeaknessAnalyzer, error) {
-	client, err := genai.NewClient(ctx, &genai.ClientConfig{
-		APIKey:  apiKey,
-		Backend: genai.BackendGeminiAPI,
-	})
-	if err != nil {
-		return nil, fmt.Errorf("create genai client: %w", err)
-	}
-	return &GeminiWeaknessAnalyzer{models: client.Models, model: geminiModel}, nil
+func NewGeminiWeaknessAnalyzer(models ContentGenerator, model string) *GeminiWeaknessAnalyzer {
+	return &GeminiWeaknessAnalyzer{models: models, model: model}
 }
 
 func (g *GeminiWeaknessAnalyzer) Analyze(ctx context.Context, mistakes []MistakeSentence, language string) (string, error) {

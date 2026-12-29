@@ -24,19 +24,12 @@ var phraseContentSchema = &genai.Schema{
 }
 
 type GeminiPhraseWriter struct {
-	models contentGenerator
+	models ContentGenerator
 	model  string
 }
 
-func NewGeminiPhraseWriter(ctx context.Context, apiKey string) (*GeminiPhraseWriter, error) {
-	client, err := genai.NewClient(ctx, &genai.ClientConfig{
-		APIKey:  apiKey,
-		Backend: genai.BackendGeminiAPI,
-	})
-	if err != nil {
-		return nil, fmt.Errorf("create genai client: %w", err)
-	}
-	return &GeminiPhraseWriter{models: client.Models, model: geminiModel}, nil
+func NewGeminiPhraseWriter(models ContentGenerator, model string) *GeminiPhraseWriter {
+	return &GeminiPhraseWriter{models: models, model: model}
 }
 
 func (g *GeminiPhraseWriter) Write(ctx context.Context, src PhraseSource) (*PhraseContent, error) {
