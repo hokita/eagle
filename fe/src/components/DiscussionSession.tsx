@@ -13,6 +13,7 @@ import ReflectionPrompt from './ReflectionPrompt'
 import SummaryView from './SummaryView'
 import { useSettings } from '@/lib/useSettings'
 import { ApiError } from '@/lib/apiError'
+import { FOCUS_RING } from '@/lib/focus-ring'
 import {
   api,
   type DiscussionQuestion,
@@ -123,7 +124,7 @@ export default function DiscussionSession({ user }: Props) {
             <h2 className="text-xl font-bold text-foreground">Discussion</h2>
             <Link
               href="/discussion/history"
-              className="rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground md:hidden"
+              className={`rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground md:hidden ${FOCUS_RING}`}
             >
               History
             </Link>

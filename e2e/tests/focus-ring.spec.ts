@@ -1,7 +1,15 @@
 import { test, expect, type Locator, type Page } from '@playwright/test'
 import { boxOf, signInAndGetSentence } from './helpers'
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
+const FOCUSABLE = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  'summary',
+  '[tabindex]:not([tabindex="-1"])',
+].join(', ')
 const RING_OUTSIDE = 6
 const RING_INSIDE = 4
 const SAMPLED_SPAN = { from: 0.2, to: 0.8 }
@@ -78,7 +86,7 @@ function changedShares(page: Page, focused: Buffer, blurred: Buffer, bands: Pixe
   )
 }
 
-async function missingSides(page: Page, element: Locator): Promise<{ missing: Side[]; focused: Buffer }> {
+async function focusVisibly(element: Locator) {
   await element.evaluate(node => {
     if (!(node instanceof HTMLElement)) throw new Error('not an HTMLElement')
     node.blur()
@@ -86,6 +94,22 @@ async function missingSides(page: Page, element: Locator): Promise<{ missing: Si
   })
   await expect(element).toBeFocused()
   expect(await element.evaluate(node => node.matches(':focus-visible'))).toBe(true)
+}
+
+function drawsAppRing(element: Locator): Promise<boolean> {
+  return element.evaluate(node => {
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--ring)'
+    document.body.append(probe)
+    const ringColor = getComputedStyle(probe).color
+    probe.remove()
+    const ringHolder = node.closest('label') ?? node
+    return getComputedStyle(node).outlineStyle === 'none' && getComputedStyle(ringHolder).boxShadow.includes(ringColor)
+  })
+}
+
+async function missingSides(page: Page, element: Locator): Promise<{ missing: Side[]; focused: Buffer }> {
+  await focusVisibly(element)
   const box = await element.boundingBox()
   if (!box) throw new Error('focused element has no box')
   const focused = await page.screenshot({ animations: 'disabled', caret: 'hide' })
@@ -103,27 +127,49 @@ function nameOf(element: Locator): Promise<string> {
   })
 }
 
-async function clippedRings(page: Page, scope: Locator): Promise<string[]> {
-  const clipped: string[] = []
-  for (const element of await scope.locator(FOCUSABLE).filter({ visible: true }).all()) {
-    const { missing, focused } = await missingSides(page, element)
-    if (missing.length === 0) continue
-    const name = await nameOf(element)
-    clipped.push(`${name} missing ${missing.join(', ')}`)
-    await test.info().attach(`${name} focused`, { body: focused, contentType: 'image/png' })
+async function ringProblems(page: Page, element: Locator): Promise<string[]> {
+  const { missing, focused } = await missingSides(page, element)
+  await focusVisibly(element)
+  const problems = [
+    ...(missing.length > 0 ? [`missing ${missing.join(', ')}`] : []),
+    ...((await drawsAppRing(element)) ? [] : ['shows the browser outline instead of the app ring']),
+  ]
+  await element.blur()
+  if (problems.length > 0) {
+    await test.info().attach(`${await nameOf(element)} focused`, { body: focused, contentType: 'image/png' })
   }
-  return clipped
+  return problems
+}
+
+async function badRings(page: Page, scope: Locator): Promise<string[]> {
+  const bad: string[] = []
+  for (const element of await scope.locator(FOCUSABLE).filter({ visible: true }).all()) {
+    const problems = await ringProblems(page, element)
+    if (problems.length > 0) bad.push(`${await nameOf(element)} ${problems.join('; ')}`)
+  }
+  return bad
 }
 
 async function openNav(page: Page, name: string) {
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click()
 }
 
-test.describe('every focus ring shows all four edges', () => {
+async function finishDiscussion(page: Page) {
+  await openNav(page, 'Discussion')
+  for (const answer of ['I think companies.', 'Because they pollute more.', 'They can change.']) {
+    await page.getByLabel('Your answer').fill(answer)
+    await page.getByRole('button', { name: 'Send' }).click()
+  }
+  await page.getByLabel('Japanese reflection').fill('制度そのものを変える必要があると思う。')
+  await page.getByRole('button', { name: 'Finish' }).click()
+  await expect(page.getByRole('link', { name: 'View history' })).toBeVisible()
+}
+
+test.describe('every focus shows the app ring on all four edges', () => {
   test('translate', async ({ page }) => {
     await signInAndGetSentence(page)
     await page.getByLabel('Your English translation').fill('It is raining today.')
-    expect(await clippedRings(page, page.locator('body'))).toEqual([])
+    expect(await badRings(page, page.locator('body'))).toEqual([])
   })
 
   test('translate review', async ({ page }) => {
@@ -132,14 +178,14 @@ test.describe('every focus ring shows all four edges', () => {
     await page.getByRole('button', { name: 'Check translation' }).click()
     await page.getByRole('button', { name: 'Explain' }).click()
     await expect(page.getByLabel('Your question about this explanation')).toBeVisible()
-    expect(await clippedRings(page, page.getByRole('main'))).toEqual([])
+    expect(await badRings(page, page.getByRole('main'))).toEqual([])
   })
 
   test('discussion', async ({ page }) => {
     await signInAndGetSentence(page)
     await openNav(page, 'Discussion')
     await page.getByLabel('Your answer').fill('I think so.')
-    expect(await clippedRings(page, page.getByRole('main'))).toEqual([])
+    expect(await badRings(page, page.getByRole('main'))).toEqual([])
   })
 
   test('discussion history', async ({ page }) => {
@@ -150,7 +196,22 @@ test.describe('every focus ring shows all four edges', () => {
     await expect(
       main.getByRole('list', { name: 'Past discussions' }).or(main.getByRole('link', { name: 'Start a discussion' }))
     ).toBeVisible()
-    expect(await clippedRings(page, main)).toEqual([])
+    expect(await badRings(page, main)).toEqual([])
+  })
+
+  test('discussion summary and a history row', async ({ page }) => {
+    await signInAndGetSentence(page)
+    await finishDiscussion(page)
+    const main = page.getByRole('main')
+    await main.locator('summary').click()
+    const summaryBad = await badRings(page, main)
+
+    await page.getByRole('link', { name: 'View history' }).click()
+    await expect(main.getByRole('list', { name: 'Past discussions' })).toBeVisible()
+    const historyBad = await badRings(page, main)
+    await main.getByRole('list', { name: 'Past discussions' }).getByRole('button').first().click()
+    await expect(main.getByRole('heading', { name: 'Your 3 answers, rewritten' })).toBeVisible()
+    expect([...summaryBad, ...historyBad, ...(await badRings(page, main))]).toEqual([])
   })
 
   test('mistakes', async ({ page }) => {
@@ -160,7 +221,7 @@ test.describe('every focus ring shows all four edges', () => {
     await expect(page.getByText(/^Not quite/)).toBeVisible()
     await openNav(page, 'Mistakes')
     await expect(page.getByRole('table', { name: 'Sentences to review' })).toBeVisible()
-    expect(await clippedRings(page, page.locator('body'))).toEqual([])
+    expect(await badRings(page, page.locator('body'))).toEqual([])
   })
 
   test('phrases', async ({ page }) => {
@@ -173,18 +234,18 @@ test.describe('every focus ring shows all four edges', () => {
     await expect(page.getByRole('list', { name: 'Saved phrases' })).toContainText(phrase)
     await openNav(page, 'Phrases')
     await expect(page.getByRole('heading', { name: phrase })).toBeVisible()
-    const clipped = await clippedRings(page, page.getByRole('main'))
+    const bad = await badRings(page, page.getByRole('main'))
 
     await page.getByRole('button', { name: `Delete ${phrase}` }).click()
     await page.getByRole('button', { name: 'Delete', exact: true }).click()
     await expect(page.getByRole('heading', { name: phrase })).toHaveCount(0)
-    expect(clipped).toEqual([])
+    expect(bad).toEqual([])
   })
 
   test('settings', async ({ page }) => {
     await signInAndGetSentence(page)
     await page.getByRole('button', { name: 'Settings' }).click()
-    expect(await clippedRings(page, page.getByRole('dialog', { name: 'Settings' }))).toEqual([])
+    expect(await badRings(page, page.getByRole('dialog', { name: 'Settings' }))).toEqual([])
   })
 
   test.describe('phone', () => {
@@ -227,7 +288,7 @@ test.describe('every focus ring shows all four edges', () => {
   test('account menu', async ({ page }) => {
     await signInAndGetSentence(page)
     await page.getByRole('button', { name: 'Account menu' }).click()
-    expect(await clippedRings(page, page.getByRole('menu'))).toEqual([])
+    expect(await badRings(page, page.getByRole('menu'))).toEqual([])
   })
 })
 

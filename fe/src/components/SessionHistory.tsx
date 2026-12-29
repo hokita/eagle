@@ -13,6 +13,7 @@ import SessionSummary from './SessionSummary'
 import SettingsSheet from './SettingsSheet'
 import { useSettings } from '@/lib/useSettings'
 import { api, type DiscussionSessionSummary, type DiscussionSessionDetail } from '@/lib/api'
+import { FOCUS_RING } from '@/lib/focus-ring'
 
 interface Props {
   user: User
@@ -114,7 +115,7 @@ export default function SessionHistory({ user }: Props) {
                     onClick={() => toggle(session.id)}
                     aria-label={session.question_en}
                     aria-expanded={open}
-                    className="flex w-full items-start gap-2 rounded-md text-left"
+                    className={`flex w-full items-start gap-2 rounded-md text-left ${FOCUS_RING}`}
                   >
                     <Chevron className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                     <span className="space-y-1">

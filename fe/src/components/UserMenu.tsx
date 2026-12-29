@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { signOut } from 'firebase/auth'
 import type { User } from 'firebase/auth'
 import { auth } from '@/lib/firebase'
+import { FOCUS_RING, FOCUS_RING_INSET } from '@/lib/focus-ring'
 
 export type MenuUser = Pick<User, 'displayName' | 'photoURL' | 'email'>
 
@@ -39,7 +40,7 @@ export default function UserMenu({ user }: Props) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-border bg-background text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-border bg-background text-sm font-medium text-foreground ${FOCUS_RING}`}
       >
         {user.photoURL && !photoFailed ? (
           <Image
@@ -66,7 +67,7 @@ export default function UserMenu({ user }: Props) {
           <button
             role="menuitem"
             onClick={() => signOut(auth)}
-            className="w-full text-left px-4 py-2 text-sm text-destructive hover:bg-accent cursor-pointer"
+            className={`w-full text-left px-4 py-2 text-sm text-destructive hover:bg-accent cursor-pointer ${FOCUS_RING_INSET}`}
           >
             Sign out
           </button>

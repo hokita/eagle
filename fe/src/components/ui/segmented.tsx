@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import { cn } from '@/lib/utils'
+import { FOCUS_RING } from '@/lib/focus-ring'
 
 interface SegmentedOption {
   value: string
@@ -58,6 +59,7 @@ export function Segmented({ options, value, onChange, label, className }: Segmen
             onClick={() => onChange(option.value)}
             className={cn(
               'flex-1 rounded-md px-2 py-1.5 text-sm transition-colors',
+              FOCUS_RING,
               selected
                 ? 'bg-card font-semibold text-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground'

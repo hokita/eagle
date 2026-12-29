@@ -2,6 +2,7 @@
 
 import { Volume2 } from 'lucide-react'
 import type { Sentence } from '@/lib/api'
+import { FOCUS_RING } from '@/lib/focus-ring'
 
 interface QuestionCardProps {
   sentence: Sentence
@@ -35,7 +36,7 @@ export default function QuestionCard({
           aria-label="Listen"
           onClick={onSpeak}
           disabled={isSpeaking}
-          className="shrink-0 rounded-md border border-border p-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-65"
+          className={`shrink-0 rounded-md border border-border p-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-65 ${FOCUS_RING}`}
         >
           <Volume2 className="h-4 w-4" />
         </button>
