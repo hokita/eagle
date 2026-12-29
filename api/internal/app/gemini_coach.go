@@ -74,19 +74,12 @@ var summarySchema = &genai.Schema{
 }
 
 type GeminiCoach struct {
-	models contentGenerator
+	models ContentGenerator
 	model  string
 }
 
-func NewGeminiCoach(ctx context.Context, apiKey string) (*GeminiCoach, error) {
-	client, err := genai.NewClient(ctx, &genai.ClientConfig{
-		APIKey:  apiKey,
-		Backend: genai.BackendGeminiAPI,
-	})
-	if err != nil {
-		return nil, fmt.Errorf("create genai client: %w", err)
-	}
-	return &GeminiCoach{models: client.Models, model: geminiModel}, nil
+func NewGeminiCoach(models ContentGenerator, model string) *GeminiCoach {
+	return &GeminiCoach{models: models, model: model}
 }
 
 func (g *GeminiCoach) generate(ctx context.Context, timeout time.Duration, prompt string, config *genai.GenerateContentConfig) (string, error) {

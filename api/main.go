@@ -40,25 +40,14 @@ func main() {
 		log.Fatalf("failed to create auth verifier: %v", err)
 	}
 
-	explainer, err := app.NewGeminiExplainer(ctx, geminiAPIKey)
+	gemini, err := app.NewGeminiClient(ctx, geminiAPIKey)
 	if err != nil {
-		log.Fatalf("failed to create Gemini explainer: %v", err)
+		log.Fatalf("failed to create Gemini client: %v", err)
 	}
-
-	analyzer, err := app.NewGeminiWeaknessAnalyzer(ctx, geminiAPIKey)
-	if err != nil {
-		log.Fatalf("failed to create Gemini weakness analyzer: %v", err)
-	}
-
-	coach, err := app.NewGeminiCoach(ctx, geminiAPIKey)
-	if err != nil {
-		log.Fatalf("failed to create Gemini coach: %v", err)
-	}
-
-	phraseWriter, err := app.NewGeminiPhraseWriter(ctx, geminiAPIKey)
-	if err != nil {
-		log.Fatalf("failed to create Gemini phrase writer: %v", err)
-	}
+	explainer := app.NewGeminiExplainer(gemini.Models, app.GeminiModel)
+	analyzer := app.NewGeminiWeaknessAnalyzer(gemini.Models, app.GeminiModel)
+	coach := app.NewGeminiCoach(gemini.Models, app.GeminiModel)
+	phraseWriter := app.NewGeminiPhraseWriter(gemini.Models, app.GeminiModel)
 
 	repo := app.NewFirestoreRepo(client)
 	srv := app.NewServer(repo, explainer, analyzer).

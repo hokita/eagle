@@ -9,7 +9,7 @@ require (
 	firebase.google.com/go/v4 v4.21.0
 	github.com/modelcontextprotocol/go-sdk v1.8.0
 	google.golang.org/api v0.288.0
-	google.golang.org/genai v1.64.0
+	google.golang.org/genai v1.85.0
 	google.golang.org/grpc v1.85.0
 )
 

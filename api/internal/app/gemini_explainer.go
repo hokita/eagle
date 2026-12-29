@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	geminiModel    = "gemini-3.8-flash"
+	GeminiModel    = "gemini-3.8-flash"
 	explainTimeout = 20 * time.Second
 
 	thinkingAllowanceTokens = 1024
@@ -19,24 +19,17 @@ const (
 	maxFollowUpOutputTokens = 512 + thinkingAllowanceTokens
 )
 
-type contentGenerator interface {
+type ContentGenerator interface {
 	GenerateContent(ctx context.Context, model string, contents []*genai.Content, config *genai.GenerateContentConfig) (*genai.GenerateContentResponse, error)
 }
 
 type GeminiExplainer struct {
-	models contentGenerator
+	models ContentGenerator
 	model  string
 }
 
-func NewGeminiExplainer(ctx context.Context, apiKey string) (*GeminiExplainer, error) {
-	client, err := genai.NewClient(ctx, &genai.ClientConfig{
-		APIKey:  apiKey,
-		Backend: genai.BackendGeminiAPI,
-	})
-	if err != nil {
-		return nil, fmt.Errorf("create genai client: %w", err)
-	}
-	return &GeminiExplainer{models: client.Models, model: geminiModel}, nil
+func NewGeminiExplainer(models ContentGenerator, model string) *GeminiExplainer {
+	return &GeminiExplainer{models: models, model: model}
 }
 
 func (g *GeminiExplainer) Explain(ctx context.Context, japanese, correctAnswer, userAnswer, language string) (string, error) {
