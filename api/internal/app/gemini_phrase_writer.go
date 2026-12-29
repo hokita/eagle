@@ -37,10 +37,11 @@ func (g *GeminiPhraseWriter) Write(ctx context.Context, src PhraseSource) (*Phra
 	defer cancel()
 	contents := []*genai.Content{{Parts: []*genai.Part{{Text: buildPhrasePrompt(src)}}}}
 	resp, err := g.models.GenerateContent(ctx, g.model, contents, &genai.GenerateContentConfig{
-		MaxOutputTokens:  maxPhraseWriterOutputTokens,
-		ResponseMIMEType: "application/json",
-		ResponseSchema:   phraseContentSchema,
-		ThinkingConfig:   lowThinking(),
+		MaxOutputTokens:       maxPhraseWriterOutputTokens,
+		ResponseMIMEType:      "application/json",
+		ResponseSchema:        phraseContentSchema,
+		ThinkingConfig:        lowThinking(),
+		AutomaticContinuation: singleRequest(),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("gemini generate content: %w", err)
