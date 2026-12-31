@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	GeminiModel    = "gemini-3.8-flash"
+	GeminiModel    = "gemini-helium"
 	explainTimeout = 20 * time.Second
 
 	thinkingAllowanceTokens = 1024

@@ -52,7 +52,7 @@ func TestNewGeminiClientSendsJSONSchemaRequestsToV1Beta(t *testing.T) {
 	if reply.Message != "Nice point." {
 		t.Fatalf("reply message = %q", reply.Message)
 	}
-	if want := "/v1beta/models/" + GeminiModel + ":generateContent"; got.path != want {
+	if want := "/v1beta/models/gemini-helium:generateContent"; got.path != want {
 		t.Fatalf("request path = %q, want %q", got.path, want)
 	}
 	if !strings.Contains(got.body, `"responseSchema"`) {

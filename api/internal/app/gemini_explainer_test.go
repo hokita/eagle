@@ -35,7 +35,7 @@ func TestGeminiExplainerExplainReturnsText(t *testing.T) {
 			},
 		},
 	}
-	g := &GeminiExplainer{models: fake, model: "gemini-2.5-flash"}
+	g := &GeminiExplainer{models: fake, model: "fake-model"}
 
 	got, err := g.Explain(context.Background(), "japanese", "correct", "user", "en")
 	if err != nil {
@@ -44,7 +44,7 @@ func TestGeminiExplainerExplainReturnsText(t *testing.T) {
 	if got != "explanation text" {
 		t.Fatalf("unexpected explanation: %q", got)
 	}
-	if fake.gotModel != "gemini-2.5-flash" {
+	if fake.gotModel != "fake-model" {
 		t.Fatalf("unexpected model: %q", fake.gotModel)
 	}
 	if len(fake.gotContents) != 1 || len(fake.gotContents[0].Parts) != 1 {
@@ -63,7 +63,7 @@ func TestGeminiExplainerCapsMaxOutputTokens(t *testing.T) {
 			},
 		},
 	}
-	g := &GeminiExplainer{models: fake, model: "gemini-2.5-flash"}
+	g := &GeminiExplainer{models: fake, model: "fake-model"}
 
 	if _, err := g.Explain(context.Background(), "japanese", "correct", "user", "en"); err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -93,7 +93,7 @@ func TestGeminiExplainerAnswerFollowUpReturnsText(t *testing.T) {
 			},
 		},
 	}
-	g := &GeminiExplainer{models: fake, model: "gemini-2.5-flash"}
+	g := &GeminiExplainer{models: fake, model: "fake-model"}
 
 	got, err := g.AnswerFollowUp(context.Background(), FollowUpInput{
 		Japanese:      "japanese",
@@ -120,7 +120,7 @@ func TestGeminiExplainerAnswerFollowUpReturnsText(t *testing.T) {
 
 func TestGeminiExplainerAnswerFollowUpPropagatesError(t *testing.T) {
 	fake := &fakeContentGenerator{err: errors.New("network error")}
-	g := &GeminiExplainer{models: fake, model: "gemini-2.5-flash"}
+	g := &GeminiExplainer{models: fake, model: "fake-model"}
 
 	if _, err := g.AnswerFollowUp(context.Background(), FollowUpInput{Question: "why?"}); err == nil {
 		t.Fatal("expected error")
@@ -129,7 +129,7 @@ func TestGeminiExplainerAnswerFollowUpPropagatesError(t *testing.T) {
 
 func TestGeminiExplainerExplainPropagatesError(t *testing.T) {
 	fake := &fakeContentGenerator{err: errors.New("network error")}
-	g := &GeminiExplainer{models: fake, model: "gemini-2.5-flash"}
+	g := &GeminiExplainer{models: fake, model: "fake-model"}
 
 	_, err := g.Explain(context.Background(), "japanese", "correct", "user", "en")
 	if err == nil {
