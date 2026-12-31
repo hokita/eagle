@@ -34,7 +34,7 @@ func (g *cannedGenerator) GenerateContent(_ context.Context, _ string, contents 
 	}
 	return &genai.GenerateContentResponse{
 		Candidates:    []*genai.Candidate{{FinishReason: genai.FinishReasonStop, Content: &genai.Content{Parts: []*genai.Part{{Text: text}}}}},
-		UsageMetadata: &genai.GenerateContentResponseUsageMetadata{CandidatesTokenCount: 42, ThoughtsTokenCount: 7},
+		UsageMetadata: &genai.GenerateContentResponseUsageMetadata{PromptTokenCount: 300, CandidatesTokenCount: 42, ThoughtsTokenCount: 7},
 	}, nil
 }
 
@@ -95,7 +95,7 @@ func TestRunWritesOneFilePerCallUnderTheModel(t *testing.T) {
 		if got.Call != call || got.Model != "model-a" || got.Error != "" {
 			t.Errorf("%s result = %+v", call, got)
 		}
-		if got.FinishReason != string(genai.FinishReasonStop) || got.OutputTokens != 42 || got.ThoughtsTokens != 7 || got.RawText == "" {
+		if got.FinishReason != string(genai.FinishReasonStop) || got.InputTokens != 300 || got.OutputTokens != 42 || got.ThoughtsTokens != 7 || got.RawText == "" {
 			t.Errorf("%s did not record the response stats: %+v", call, got)
 		}
 	}
@@ -149,5 +149,19 @@ func TestParseFlagsRequiresModel(t *testing.T) {
 	}
 	if opts.model != "gemini-helium" || opts.outDir != defaultOutDir {
 		t.Fatalf("opts = %+v", opts)
+	}
+}
+
+func TestParseFlagsTakesACaseCount(t *testing.T) {
+	opts, err := parseFlags([]string{"-model", "m"})
+	if err != nil || opts.cases != casesPerCall {
+		t.Fatalf("default cases = %d, err %v; want %d", opts.cases, err, casesPerCall)
+	}
+	opts, err = parseFlags([]string{"-model", "m", "-cases", "5"})
+	if err != nil || opts.cases != 5 {
+		t.Fatalf("cases = %d, err %v; want 5", opts.cases, err)
+	}
+	if _, err := parseFlags([]string{"-model", "m", "-cases", "0"}); err == nil {
+		t.Fatal("expected an error for -cases 0")
 	}
 }

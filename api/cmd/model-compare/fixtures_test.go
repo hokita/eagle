@@ -6,8 +6,6 @@ import (
 	"github.com/hokita/eagle/internal/app"
 )
 
-const casesPerCall = 10
-
 func TestFixturesHaveTenCasesPerCallWithUniqueIDs(t *testing.T) {
 	fx, err := loadFixtures()
 	if err != nil {
@@ -76,4 +74,28 @@ func collectIDs[T any](cases []T, id func(T) string) []string {
 		ids = append(ids, id(c))
 	}
 	return ids
+}
+
+func TestFirstKeepsTheFirstCasesOfEveryCall(t *testing.T) {
+	fx, err := loadFixtures()
+	if err != nil {
+		t.Fatalf("loadFixtures: %v", err)
+	}
+	full := idsByCall(fx)
+	for call, ids := range idsByCall(fx.first(5)) {
+		if len(ids) != 5 {
+			t.Errorf("%s has %d cases, want 5", call, len(ids))
+			continue
+		}
+		for i, id := range ids {
+			if id != full[call][i] {
+				t.Errorf("%s case %d = %q, want %q", call, i, id, full[call][i])
+			}
+		}
+	}
+	for call, ids := range idsByCall(fx.first(casesPerCall + 5)) {
+		if len(ids) != casesPerCall {
+			t.Errorf("%s has %d cases past the end, want %d", call, len(ids), casesPerCall)
+		}
+	}
 }

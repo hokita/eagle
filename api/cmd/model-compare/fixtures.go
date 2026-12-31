@@ -12,6 +12,8 @@ import (
 //go:embed fixtures.json
 var fixturesJSON []byte
 
+const casesPerCall = 10
+
 const (
 	callExplain    = "explain"
 	callFollowUp   = "follow_up"
@@ -77,4 +79,19 @@ func loadFixtures() (fixtures, error) {
 		return fixtures{}, fmt.Errorf("decode fixtures: %w", err)
 	}
 	return fx, nil
+}
+
+func (fx fixtures) first(n int) fixtures {
+	return fixtures{
+		Explain:    firstOf(fx.Explain, n),
+		FollowUp:   firstOf(fx.FollowUp, n),
+		Weakness:   firstOf(fx.Weakness, n),
+		CoachReply: firstOf(fx.CoachReply, n),
+		Summary:    firstOf(fx.Summary, n),
+		Phrase:     firstOf(fx.Phrase, n),
+	}
+}
+
+func firstOf[T any](items []T, n int) []T {
+	return items[:min(n, len(items))]
 }

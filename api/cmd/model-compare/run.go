@@ -18,6 +18,7 @@ type result struct {
 	Output         any    `json:"output"`
 	Error          string `json:"error,omitempty"`
 	FinishReason   string `json:"finish_reason"`
+	InputTokens    int32  `json:"input_tokens"`
 	OutputTokens   int32  `json:"output_tokens"`
 	ThoughtsTokens int32  `json:"thoughts_tokens"`
 	RawText        string `json:"raw_text"`
@@ -61,6 +62,7 @@ func runCase(ctx context.Context, rec *recorder, model, call string, fc fixtureC
 		Call:           call,
 		Model:          model,
 		FinishReason:   rec.last.FinishReason,
+		InputTokens:    rec.last.InputTokens,
 		OutputTokens:   rec.last.OutputTokens,
 		ThoughtsTokens: rec.last.ThoughtsTokens,
 		RawText:        rec.last.RawText,

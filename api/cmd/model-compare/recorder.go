@@ -9,6 +9,7 @@ import (
 
 type callStats struct {
 	FinishReason   string
+	InputTokens    int32
 	OutputTokens   int32
 	ThoughtsTokens int32
 	RawText        string
@@ -34,6 +35,7 @@ func statsOf(resp *genai.GenerateContentResponse) callStats {
 		stats.FinishReason = string(resp.Candidates[0].FinishReason)
 	}
 	if usage := resp.UsageMetadata; usage != nil {
+		stats.InputTokens = usage.PromptTokenCount
 		stats.OutputTokens = usage.CandidatesTokenCount
 		stats.ThoughtsTokens = usage.ThoughtsTokenCount
 	}
